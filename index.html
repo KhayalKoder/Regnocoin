@@ -6,24 +6,22 @@
     <title>NexusCloud // Regnorcoin Mining Ecosystem</title>
     
     <!-- ============================================ -->
-    <!-- 🔥 MONETAG REKLAM KODU (Öz kodunuzu yazın) 🔥 -->
+    <!-- 🔥 MONETAG REKLAM KODU -->
     <!-- ============================================ -->
     <script type='text/javascript' src='//pl25976089.effectiveratecpm.com/5e/1d/2c/5e1d2ca5d5913080c572e4931c354971.js'></script>
     
     <script>
         // =============================================
-        // 🔥 IN-APP INTERSTITIAL REKLAM KONFİQİ
+        // MONETAG INTERSTITIAL
         // =============================================
-        // Bu konfiqurasiyanı öz Monetag hesabınıza görə dəyişin
         window.monetagConfig = {
-            frequency: 2,        // 2 reklam
-            capping: 0.1,        // 0.1 saat (6 dəqiqə) ərzində
-            interval: 30,        // 30 saniyə interval
-            timeout: 5,          // 5 saniyə gözləmə
-            everyPage: false     // Hər səhifədə sıfırlama (false = davam et)
+            frequency: 2,
+            capping: 0.1,
+            interval: 30,
+            timeout: 5,
+            everyPage: false
         };
 
-        // Reklam göstərmə funksiyası
         function showMonetagInterstitial() {
             try {
                 if (typeof show_11469172 === 'function') {
@@ -37,27 +35,155 @@
                             everyPage: window.monetagConfig.everyPage
                         }
                     });
-                    console.log('✅ Monetag Interstitial reklamı göstərildi');
                     return true;
-                } else {
-                    console.log('⏳ Monetag reklamı hələ yüklənməyib');
-                    return false;
                 }
+                return false;
             } catch (e) {
-                console.log('Monetag reklam xətası:', e);
                 return false;
             }
         }
 
-        // Səhifə yükləndikdə reklamı göstər
+        // =============================================
+        // 🎬 YOUTUBE VİDEO REKLAM (Telegram Optimize)
+        // =============================================
+        // Öz video ID-lərinizi buraya yazın
+        const VIDEO_IDS = [
+            'dQw4w9WgXcQ',  // Test video (Rick Astley)
+            'VIDEO_ID_2',
+            'VIDEO_ID_3'
+        ];
+
+        let currentVideoIndex = 0;
+        let videoAdTimer = null;
+        let videoSeconds = 0;
+        const REQUIRED_SECONDS = 10; // 10 saniyə izləmək tələb olunur
+
+        function showVideoAd() {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('videoAdModal');
+                const overlay = document.getElementById('videoAdOverlay');
+                const iframe = document.getElementById('videoAdIframe');
+                const timerDisplay = document.getElementById('videoTimer');
+                const progressBar = document.getElementById('videoProgress');
+                const statusText = document.getElementById('videoStatus');
+                const closeBtn = document.getElementById('videoAdClose');
+                
+                // Video seç
+                const videoId = VIDEO_IDS[currentVideoIndex % VIDEO_IDS.length];
+                currentVideoIndex++;
+                
+                // YouTube embed URL - Telegram üçün optimize olunub
+                const embedUrl = `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=1&modestbranding=1&rel=0&showinfo=0&iv_load_policy=3&enablejsapi=1&playsinline=1&cc_load_policy=0`;
+                
+                iframe.src = embedUrl;
+                iframe.style.display = 'block';
+                
+                // Modalı göstər
+                modal.style.display = 'block';
+                overlay.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                
+                // Timer başlat
+                videoSeconds = 0;
+                timerDisplay.textContent = `0 / ${REQUIRED_SECONDS}s`;
+                progressBar.style.width = '0%';
+                statusText.textContent = '⏳ Videoya baxın...';
+                statusText.style.color = '#f59e0b';
+                
+                // Bağlama düyməsini gizlət
+                closeBtn.style.display = 'none';
+                closeBtn.style.background = 'rgba(239,68,68,0.1)';
+                closeBtn.style.borderColor = 'rgba(239,68,68,0.3)';
+                closeBtn.style.color = '#ef4444';
+                
+                // Timer
+                clearInterval(videoAdTimer);
+                videoAdTimer = setInterval(() => {
+                    videoSeconds++;
+                    timerDisplay.textContent = `${videoSeconds} / ${REQUIRED_SECONDS}s`;
+                    const progress = Math.min((videoSeconds / REQUIRED_SECONDS) * 100, 100);
+                    progressBar.style.width = progress + '%';
+                    
+                    if (videoSeconds >= REQUIRED_SECONDS) {
+                        clearInterval(videoAdTimer);
+                        statusText.textContent = '✅ Reklam tam izləndi!';
+                        statusText.style.color = '#10b981';
+                        closeBtn.style.display = 'flex';
+                        closeBtn.style.background = 'rgba(16,185,129,0.2)';
+                        closeBtn.style.borderColor = '#10b981';
+                        closeBtn.style.color = '#10b981';
+                        closeBtn.textContent = '✅ Bağla';
+                        
+                        // 1.5 saniyə sonra avtomatik bağlan
+                        setTimeout(() => {
+                            closeVideoAd();
+                            resolve(true);
+                        }, 1500);
+                    }
+                }, 1000);
+                
+                // İstifadəçi bağlamağa cəhd etsə
+                closeBtn.onclick = function() {
+                    if (videoSeconds >= REQUIRED_SECONDS) {
+                        closeVideoAd();
+                        resolve(true);
+                    } else {
+                        statusText.textContent = `⚠️ ${REQUIRED_SECONDS} saniyə izləməlisiniz! (${videoSeconds}/${REQUIRED_SECONDS})`;
+                        statusText.style.color = '#ef4444';
+                        closeBtn.style.background = 'rgba(239,68,68,0.2)';
+                        closeBtn.style.borderColor = '#ef4444';
+                        closeBtn.style.color = '#ef4444';
+                        setTimeout(() => {
+                            closeBtn.style.background = 'rgba(239,68,68,0.1)';
+                            closeBtn.style.borderColor = 'rgba(239,68,68,0.3)';
+                            closeBtn.style.color = '#ef4444';
+                        }, 1000);
+                    }
+                };
+            });
+        }
+
+        function closeVideoAd() {
+            const modal = document.getElementById('videoAdModal');
+            const overlay = document.getElementById('videoAdOverlay');
+            const iframe = document.getElementById('videoAdIframe');
+            
+            clearInterval(videoAdTimer);
+            modal.style.display = 'none';
+            overlay.style.display = 'none';
+            iframe.src = '';
+            iframe.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // === Faucet üçün Video Reklam ===
+        window.showVideoAdForFaucet = async function() {
+            showToast("🎬 Video reklam yüklənir...", "ad");
+            
+            try {
+                const result = await showVideoAd();
+                
+                if (result) {
+                    localStorage.setItem('faucet_ad_watched', 'true');
+                    document.getElementById('faucetStatus').innerHTML = '✅ Video reklam izləndi! Faucet açın!';
+                    document.getElementById('faucetBtn').innerHTML = '💧 Faucet Aç <span class="btn-sub">Hazırdır!</span>';
+                    showToast("✅ Video reklam tam izləndi!", "success");
+                }
+            } catch (e) {
+                console.error('Video reklam xətası:', e);
+                showToast("⚠️ Reklam yüklənə bilmədi", "error");
+            }
+        };
+
+        // =============================================
+        // Səhifə yükləndikdə reklam
+        // =============================================
         document.addEventListener('DOMContentLoaded', function() {
-            // 5 saniyə gözlə (timeout parametri)
             setTimeout(function() {
                 showMonetagInterstitial();
             }, window.monetagConfig.timeout * 1000);
         });
 
-        // Navigasiya zamanı reklam göstər (hər 30 saniyədən bir)
         let lastAdTime = 0;
         const adInterval = window.monetagConfig.interval * 1000;
 
@@ -68,16 +194,6 @@
                 showMonetagInterstitial();
             }
         }
-
-        // Hər dəfə view dəyişdikdə reklam yoxla
-        const originalSwitchView = window.switchView;
-        window.switchView = function(viewId) {
-            if (typeof originalSwitchView === 'function') {
-                originalSwitchView(viewId);
-            }
-            // Reklam göstər
-            checkAndShowAd();
-        };
     </script>
     
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -143,7 +259,6 @@
         .toast.success { border-color: var(--neon-green); color: var(--neon-green); }
         .toast.error { border-color: var(--neon-red); color: var(--neon-red); }
         .toast.gold { border-color: var(--neon-gold); color: var(--neon-gold); }
-        .toast.chat { border-color: var(--neon-blue); color: var(--neon-blue); }
         .toast.ad { border-color: var(--neon-pink); color: var(--neon-pink); }
 
         @keyframes slideIn {
@@ -155,7 +270,156 @@
         }
 
         /* ============================================
-           MONETAG REKLAM KONTEYNERİ (BANNER)
+           🎬 VİDEO REKLAM MODAL (Telegram Optimize)
+           ============================================ */
+        .video-ad-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(12px);
+            z-index: 2000;
+        }
+
+        .video-ad-modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 95%;
+            max-width: 750px;
+            max-height: 90vh;
+            background: var(--bg-card);
+            border: 2px solid rgba(236, 72, 153, 0.25);
+            border-radius: 16px;
+            padding: 14px;
+            z-index: 2001;
+            box-shadow: 0 0 80px rgba(236, 72, 153, 0.1);
+        }
+
+        .video-ad-modal .ad-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .video-ad-modal .ad-header .ad-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--neon-pink);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .video-ad-modal .ad-header .ad-title .live-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        .video-ad-modal .ad-header .ad-timer {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--neon-gold);
+            background: rgba(255,255,255,0.05);
+            padding: 4px 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .video-ad-modal .ad-header .ad-close {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--neon-red);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .video-ad-modal .ad-header .ad-close:hover {
+            background: var(--neon-red);
+            color: #fff;
+            border-color: var(--neon-red);
+        }
+
+        .video-ad-modal .ad-video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .video-ad-modal .ad-video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: #000;
+        }
+
+        .video-ad-modal .ad-footer {
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .video-ad-modal .ad-footer .ad-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .video-ad-modal .ad-footer .ad-progress {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+            min-width: 50px;
+        }
+
+        .video-ad-modal .ad-footer .ad-progress .fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-pink), var(--neon-purple));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        /* ============================================
+           MONETAG BANNER
            ============================================ */
         .monetag-ad-container {
             background: rgba(255,255,255,0.02);
@@ -183,12 +447,6 @@
             text-transform: uppercase;
         }
 
-        .monetag-ad-container iframe {
-            max-width: 100%;
-            border: none;
-            border-radius: 8px;
-        }
-
         /* ============================================
            TOP HUD
            ============================================ */
@@ -196,7 +454,7 @@
             width: 100%;
             background: var(--bg-darker);
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 12px 24px;
+            padding: 10px 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -204,19 +462,19 @@
             top: 0;
             z-index: 10;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 6px;
         }
 
         .hud-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             flex-wrap: wrap;
         }
 
         .brand-logo {
-            width: 36px;
-            height: 36px;
+            width: 32px;
+            height: 32px;
             background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
             border-radius: 8px;
             display: flex;
@@ -225,51 +483,47 @@
             font-weight: 700;
             color: #fff;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
+            font-size: 12px;
         }
 
         .balance-badge {
             background: var(--bg-card);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 6px 14px;
+            padding: 4px 12px;
             border-radius: 8px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
+            font-size: 12px;
             color: var(--neon-gold);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .hud-right {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
         }
 
         .user-profile-btn {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
+            font-size: 12px;
             color: var(--text-main);
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             background: var(--bg-card);
-            padding: 6px 12px;
+            padding: 4px 10px;
             border-radius: 8px;
             border: 1px solid rgba(255, 255, 255, 0.1);
             cursor: pointer;
             transition: 0.2s;
         }
 
-        .user-profile-btn:hover {
-            border-color: var(--neon-blue);
-        }
-
         .user-avatar-sm {
-            width: 24px;
-            height: 24px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             object-fit: cover;
         }
@@ -278,20 +532,14 @@
             background: rgba(0, 210, 255, 0.1);
             border: 1px solid var(--neon-blue);
             color: var(--neon-blue);
-            width: 38px;
-            height: 38px;
+            width: 34px;
+            height: 34px;
             border-radius: 8px;
-            font-size: 18px;
+            font-size: 16px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: 0.3s;
-        }
-
-        .menu-dots-btn:hover {
-            background: var(--neon-blue);
-            color: #000;
         }
 
         /* ============================================
@@ -300,8 +548,8 @@
         .sidebar {
             position: fixed;
             top: 0;
-            right: -320px;
-            width: 320px;
+            right: -300px;
+            width: 300px;
             height: 100%;
             background: #0b101f;
             border-left: 1px solid rgba(255, 255, 255, 0.1);
@@ -318,7 +566,7 @@
         }
 
         .sidebar-header {
-            padding: 20px;
+            padding: 16px 20px;
             display: flex;
             justify-content: flex-end;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -333,7 +581,7 @@
         }
 
         .sidebar-menu-list {
-            padding: 10px 0;
+            padding: 8px 0;
             display: flex;
             flex-direction: column;
         }
@@ -342,10 +590,9 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 24px;
+            padding: 12px 20px;
             color: var(--text-main);
-            text-decoration: none;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 500;
             transition: 0.2s;
             border-left: 3px solid transparent;
@@ -361,12 +608,12 @@
         .menu-item-left {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
         }
 
         .menu-icon {
-            width: 18px;
-            height: 18px;
+            width: 16px;
+            height: 16px;
             fill: none;
             stroke: var(--text-muted);
             stroke-width: 2;
@@ -381,17 +628,16 @@
         .badge-sale {
             background: #ef4444;
             color: #fff;
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 700;
             padding: 2px 6px;
             border-radius: 4px;
-            text-transform: uppercase;
         }
 
         .badge-faucet {
             background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
             color: #fff;
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 700;
             padding: 2px 8px;
             border-radius: 12px;
@@ -401,7 +647,7 @@
         .badge-chat {
             background: var(--neon-blue);
             color: #000;
-            font-size: 10px;
+            font-size: 9px;
             font-weight: 700;
             padding: 2px 8px;
             border-radius: 12px;
@@ -438,7 +684,7 @@
             border-top: 1px solid rgba(255, 255, 255, 0.08);
             display: flex;
             justify-content: space-around;
-            padding: 8px 0;
+            padding: 6px 0;
             z-index: 90;
         }
 
@@ -449,23 +695,22 @@
             color: var(--text-muted);
             background: none;
             border: none;
-            font-size: 10px;
+            font-size: 9px;
             font-family: 'JetBrains Mono', monospace;
             cursor: pointer;
             transition: 0.2s;
             flex: 1;
             position: relative;
+            padding: 4px 0;
         }
 
         .tab-item svg {
-            width: 20px;
-            height: 20px;
-            margin-bottom: 3px;
+            width: 18px;
+            height: 18px;
+            margin-bottom: 2px;
             stroke: currentColor;
             fill: none;
             stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
         }
 
         .tab-item.active, .tab-item:hover {
@@ -479,7 +724,7 @@
             transform: translateX(18px);
             background: var(--neon-red);
             color: #fff;
-            font-size: 9px;
+            font-size: 8px;
             padding: 1px 5px;
             border-radius: 10px;
             font-weight: 700;
@@ -492,7 +737,7 @@
             transform: translateX(18px);
             background: var(--neon-green);
             color: #000;
-            font-size: 9px;
+            font-size: 8px;
             padding: 1px 5px;
             border-radius: 10px;
             font-weight: 700;
@@ -504,8 +749,8 @@
            ============================================ */
         .container {
             max-width: 1100px;
-            margin: 20px auto;
-            padding: 0 20px;
+            margin: 16px auto;
+            padding: 0 16px;
             width: 100%;
             flex: 1;
         }
@@ -522,14 +767,14 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px;
         }
 
         .section-title {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 18px;
+            font-size: 16px;
             font-weight: 700;
             letter-spacing: 1px;
             color: var(--text-main);
@@ -539,8 +784,8 @@
             background: var(--bg-card);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 14px;
-            padding: 24px;
-            margin-bottom: 20px;
+            padding: 20px;
+            margin-bottom: 16px;
         }
 
         .hidden {
@@ -548,38 +793,22 @@
         }
 
         /* ============================================
-           FAUCET STİLLƏRİ
+           FAUCET
            ============================================ */
         .faucet-container {
             background: linear-gradient(135deg, rgba(0, 210, 255, 0.05), rgba(168, 85, 247, 0.05));
             border: 2px solid rgba(0, 210, 255, 0.15);
             border-radius: 16px;
-            padding: 30px;
+            padding: 24px;
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 16px;
             position: relative;
             overflow: hidden;
         }
 
-        .faucet-container::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: conic-gradient(from 0deg, transparent, rgba(0, 210, 255, 0.03), transparent, rgba(168, 85, 247, 0.03), transparent);
-            animation: rotateBg 10s linear infinite;
-        }
-
-        @keyframes rotateBg {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
         .faucet-container .faucet-icon {
-            font-size: 56px;
-            margin-bottom: 12px;
+            font-size: 48px;
+            margin-bottom: 10px;
             position: relative;
             z-index: 1;
             display: block;
@@ -588,12 +817,12 @@
 
         @keyframes drip {
             0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
+            50% { transform: translateY(-6px); }
         }
 
         .faucet-container .faucet-title {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 22px;
+            font-size: 18px;
             font-weight: 700;
             color: #fff;
             position: relative;
@@ -608,46 +837,42 @@
 
         .faucet-container .faucet-amount {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 32px;
+            font-size: 28px;
             font-weight: 700;
             color: var(--neon-gold);
             position: relative;
             z-index: 1;
-            margin: 8px 0;
+            margin: 6px 0;
         }
 
         .faucet-container .faucet-info {
-            font-size: 13px;
+            font-size: 12px;
             color: var(--text-muted);
             position: relative;
             z-index: 1;
-            margin-bottom: 16px;
-        }
-
-        .faucet-container .faucet-info .highlight {
-            color: var(--neon-gold);
+            margin-bottom: 14px;
         }
 
         .btn-faucet {
             background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
             border: none;
             color: #fff;
-            padding: 14px 40px;
+            padding: 12px 30px;
             border-radius: 12px;
             font-family: 'JetBrains Mono', monospace;
             font-weight: 700;
-            font-size: 16px;
+            font-size: 15px;
             cursor: pointer;
             transition: 0.3s;
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 300px;
+            max-width: 280px;
             margin: 0 auto;
         }
 
         .btn-faucet:hover:not(:disabled) {
-            transform: scale(1.05);
+            transform: scale(1.03);
             box-shadow: 0 0 30px rgba(0, 210, 255, 0.3);
         }
 
@@ -665,37 +890,19 @@
         }
 
         /* ============================================
-           DIGER STİLLƏR
+           MARKET / INVENTORY
            ============================================ */
-        .filters-wrapper {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .dropdown-select, .filter-input {
-            background: var(--bg-card);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: var(--text-main);
-            padding: 8px 12px;
-            border-radius: 8px;
-            font-size: 13px;
-            outline: none;
-            font-family: 'JetBrains Mono', monospace;
-        }
-
         .miners-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 20px;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 16px;
         }
 
         .miner-card {
             background: var(--bg-card);
             border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
-            padding: 20px;
+            border-radius: 12px;
+            padding: 16px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
@@ -710,11 +917,11 @@
         .miner-preview {
             background: var(--bg-darker);
             border-radius: 10px;
-            height: 120px;
+            height: 100px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             border: 1px solid rgba(255, 255, 255, 0.05);
             position: relative;
             overflow: hidden;
@@ -724,34 +931,34 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            padding: 10px;
+            padding: 8px;
         }
 
         .price-tag-top {
             position: absolute;
-            bottom: 6px;
-            right: 8px;
+            bottom: 4px;
+            right: 6px;
             background: rgba(4, 6, 11, 0.85);
-            padding: 3px 8px;
+            padding: 2px 8px;
             border-radius: 4px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
+            font-size: 12px;
             font-weight: 700;
             color: var(--neon-gold);
             backdrop-filter: blur(4px);
         }
 
         .miner-name {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             color: #fff;
         }
 
         .miner-specs {
-            font-size: 12px;
+            font-size: 11px;
             color: var(--text-muted);
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             font-family: 'JetBrains Mono', monospace;
         }
 
@@ -760,11 +967,11 @@
             background: rgba(245, 158, 11, 0.15);
             border: 1px solid var(--neon-gold);
             color: var(--neon-gold);
-            height: 38px;
+            height: 34px;
             border-radius: 8px;
             font-family: 'JetBrains Mono', monospace;
             font-weight: 700;
-            font-size: 12px;
+            font-size: 11px;
             cursor: pointer;
             text-transform: uppercase;
             transition: 0.3s;
@@ -785,7 +992,7 @@
             font-size: 11px;
             font-weight: 700;
             cursor: pointer;
-            margin-top: 8px;
+            margin-top: 6px;
             width: 100%;
             transition: 0.3s;
         }
@@ -798,10 +1005,11 @@
             background: rgba(0, 210, 255, 0.15);
             border: 1px solid var(--neon-blue);
             color: var(--neon-blue);
-            padding: 10px 20px;
+            padding: 8px 16px;
             border-radius: 8px;
             font-family: 'JetBrains Mono', monospace;
             font-weight: 700;
+            font-size: 12px;
             cursor: pointer;
             transition: 0.3s;
         }
@@ -811,16 +1019,19 @@
             color: #000;
         }
 
+        /* ============================================
+           PROFILE
+           ============================================ */
         .profile-flex {
             display: flex;
             align-items: center;
-            gap: 24px;
+            gap: 20px;
             flex-wrap: wrap;
         }
 
         .profile-avatar-lg {
-            width: 80px;
-            height: 80px;
+            width: 70px;
+            height: 70px;
             border-radius: 50%;
             border: 2px solid var(--neon-blue);
             object-fit: cover;
@@ -828,14 +1039,14 @@
 
         .avatar-selection {
             display: flex;
-            gap: 10px;
-            margin-top: 12px;
+            gap: 8px;
+            margin-top: 10px;
             flex-wrap: wrap;
         }
 
         .avatar-option {
-            width: 40px;
-            height: 40px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             cursor: pointer;
             border: 2px solid transparent;
@@ -846,56 +1057,59 @@
         .avatar-option:hover { transform: scale(1.1); }
         .avatar-option.selected { border-color: var(--neon-gold); }
 
-        .form-group { margin-bottom: 16px; }
+        .form-group { margin-bottom: 14px; }
         .form-group label {
             display: block;
-            font-size: 12px;
+            font-size: 11px;
             font-family: 'JetBrains Mono', monospace;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
         .form-input {
             width: 100%;
             background: var(--bg-darker);
             border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 10px 14px;
+            padding: 8px 12px;
             border-radius: 8px;
             color: #fff;
-            font-size: 14px;
+            font-size: 13px;
             outline: none;
         }
 
+        /* ============================================
+           WALLET
+           ============================================ */
         .wallet-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 12px;
         }
 
         .crypto-wallet-card {
             background: var(--bg-card);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 12px;
-            padding: 20px;
+            padding: 16px;
         }
 
         .crypto-card-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
+            margin-bottom: 8px;
         }
 
         .crypto-name {
             font-family: 'JetBrains Mono', monospace;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 13px;
             color: #fff;
         }
 
         .crypto-symbol {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
+            font-size: 11px;
             color: var(--neon-gold);
             background: rgba(245, 158, 11, 0.1);
             padding: 2px 8px;
@@ -904,40 +1118,45 @@
 
         .crypto-balance {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 700;
             color: var(--text-main);
         }
 
+        /* ============================================
+           LEADERBOARD
+           ============================================ */
         .leaderboard-table {
             width: 100%;
             border-collapse: collapse;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 13px;
+            font-size: 12px;
         }
         .leaderboard-table th, .leaderboard-table td {
-            padding: 12px 16px;
+            padding: 10px 14px;
             text-align: left;
             border-bottom: 1px solid rgba(255,255,255,0.05);
         }
         .leaderboard-table th {
             color: var(--text-muted);
-            font-size: 11px;
+            font-size: 10px;
             text-transform: uppercase;
         }
 
         .loading-spinner {
             text-align: center;
-            padding: 40px;
+            padding: 30px;
             color: var(--text-muted);
             font-family: 'JetBrains Mono', monospace;
         }
 
-        /* Chat stilləri */
+        /* ============================================
+           CHAT
+           ============================================ */
         .chat-container {
             display: flex;
             flex-direction: column;
-            height: 400px;
+            height: 350px;
             background: var(--bg-darker);
             border-radius: 12px;
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -947,31 +1166,31 @@
         .chat-messages {
             flex: 1;
             overflow-y: auto;
-            padding: 16px;
+            padding: 12px;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
         }
 
         .chat-message {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             animation: fadeInUp 0.3s ease;
         }
 
         .chat-message.own { flex-direction: row-reverse; }
         .chat-message .msg-avatar {
-            width: 32px;
-            height: 32px;
+            width: 28px;
+            height: 28px;
             border-radius: 50%;
             object-fit: cover;
             flex-shrink: 0;
         }
         .chat-message .msg-bubble {
             max-width: 75%;
-            padding: 10px 14px;
-            border-radius: 12px;
-            font-size: 13px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
             background: var(--bg-card);
             border: 1px solid rgba(255,255,255,0.05);
         }
@@ -980,20 +1199,20 @@
             border-color: rgba(0, 210, 255, 0.2);
         }
         .chat-message .msg-name {
-            font-size: 11px;
+            font-size: 10px;
             color: var(--neon-blue);
             font-family: 'JetBrains Mono', monospace;
         }
         .chat-message .msg-time {
-            font-size: 9px;
+            font-size: 8px;
             color: var(--text-muted);
             font-family: 'JetBrains Mono', monospace;
         }
 
         .chat-input-area {
             display: flex;
-            gap: 10px;
-            padding: 12px 16px;
+            gap: 8px;
+            padding: 10px 12px;
             background: var(--bg-card);
             border-top: 1px solid rgba(255,255,255,0.05);
         }
@@ -1003,9 +1222,9 @@
             background: var(--bg-darker);
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
-            padding: 10px 14px;
+            padding: 8px 12px;
             color: #fff;
-            font-size: 13px;
+            font-size: 12px;
             outline: none;
         }
 
@@ -1013,28 +1232,28 @@
             background: var(--neon-blue);
             border: none;
             color: #000;
-            padding: 10px 20px;
+            padding: 8px 16px;
             border-radius: 8px;
             font-family: 'JetBrains Mono', monospace;
             font-weight: 700;
+            font-size: 12px;
             cursor: pointer;
         }
 
         .chat-online-count {
-            font-size: 11px;
+            font-size: 10px;
             color: var(--neon-green);
             font-family: 'JetBrains Mono', monospace;
-            padding: 4px 12px;
+            padding: 4px 10px;
             background: rgba(16, 185, 129, 0.1);
             border-radius: 12px;
         }
 
         @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Reklam bildirişi */
         .ad-notification {
             position: fixed;
             bottom: 80px;
@@ -1043,10 +1262,10 @@
             background: rgba(236, 72, 153, 0.15);
             border: 1px solid var(--neon-pink);
             color: var(--neon-pink);
-            padding: 8px 20px;
-            border-radius: 12px;
+            padding: 6px 16px;
+            border-radius: 10px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 12px;
+            font-size: 11px;
             backdrop-filter: blur(10px);
             z-index: 95;
             animation: slideUp 0.5s ease;
@@ -1063,13 +1282,16 @@
         }
 
         @media (max-width: 600px) {
-            .top-hud { padding: 8px 12px; }
-            .faucet-container { padding: 20px; }
-            .faucet-container .faucet-amount { font-size: 24px; }
-            .btn-faucet { padding: 12px 20px; font-size: 14px; }
-            .container { padding: 0 12px; margin: 12px auto; }
-            .filters-wrapper { flex-direction: column; align-items: stretch; }
-            .ad-notification { bottom: 70px; font-size: 10px; padding: 6px 14px; }
+            .top-hud { padding: 6px 10px; }
+            .faucet-container { padding: 16px; }
+            .faucet-container .faucet-amount { font-size: 22px; }
+            .btn-faucet { padding: 10px 20px; font-size: 13px; max-width: 100%; }
+            .container { padding: 0 10px; margin: 10px auto; }
+            .video-ad-modal { padding: 10px; width: 98%; }
+            .video-ad-modal .ad-header .ad-title { font-size: 10px; }
+            .video-ad-modal .ad-header .ad-timer { font-size: 11px; padding: 2px 10px; }
+            .miners-grid { grid-template-columns: 1fr; }
+            .wallet-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -1077,15 +1299,46 @@
 
     <div id="toastContainer"></div>
 
-    <!-- Reklam bildirişi -->
-    <div class="ad-notification" id="adNotification">📺 Reklam göstərilir...</div>
+    <!-- ========================================== -->
+    <!-- 🎬 VİDEO REKLAM MODAL -->
+    <!-- ========================================== -->
+    <div class="video-ad-overlay" id="videoAdOverlay"></div>
+    <div class="video-ad-modal" id="videoAdModal">
+        <div class="ad-header">
+            <div class="ad-title">
+                <span class="live-dot"></span>
+                📺 Video Reklam
+            </div>
+            <div class="ad-timer" id="videoTimer">0 / 10s</div>
+            <button class="ad-close" id="videoAdClose">✕</button>
+        </div>
+        <div class="ad-video-container">
+            <iframe id="videoAdIframe" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>
+        </div>
+        <div class="ad-footer">
+            <div class="ad-status" id="videoStatus">⏳ Videoya baxın...</div>
+            <div class="ad-progress">
+                <div class="fill" id="videoProgress"></div>
+            </div>
+        </div>
+    </div>
 
-    <!-- ============ TOP HUD ============ -->
+    <!-- ========================================== -->
+    <!-- 📢 MONETAG BANNER - YUXARI -->
+    <!-- ========================================== -->
+    <div class="monetag-ad-container" id="monetagTopAd">
+        <span class="ad-label">📢 Reklam</span>
+        <div id="monetagAdSlot"></div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TOP HUD -->
+    <!-- ========================================== -->
     <header class="top-hud">
         <div class="hud-left">
             <div class="brand-logo">RGN</div>
             <div class="balance-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <circle cx="12" cy="12" r="9"/>
                     <path d="M12 6v12M15 9.5H9.5a1.5 1.5 0 0 0 0 3h5a1.5 1.5 0 0 1 0 3H9"/>
                 </svg>
@@ -1093,15 +1346,15 @@
             </div>
         </div>
         <div class="hud-right">
-            <button id="topAdminBtn" class="btn-action hidden" style="padding:4px 10px;font-size:11px;background:rgba(239,68,68,0.15);border-color:var(--neon-red);color:var(--neon-red);" onclick="switchView('admin')">⚙️</button>
-            <button class="btn-action" style="padding:4px 10px;font-size:11px;background:rgba(0,210,255,0.15);border-color:var(--neon-blue);color:var(--neon-blue);" onclick="switchView('faucet')">💧</button>
-            <button class="btn-action" style="padding:4px 10px;font-size:11px;background:rgba(236,72,153,0.15);border-color:var(--neon-pink);color:var(--neon-pink);" onclick="showMonetagInterstitial()">📺</button>
+            <button id="topAdminBtn" class="btn-action hidden" style="padding:3px 8px;font-size:10px;background:rgba(239,68,68,0.15);border-color:var(--neon-red);color:var(--neon-red);" onclick="switchView('admin')">⚙️</button>
+            <button class="btn-action" style="padding:3px 8px;font-size:10px;background:rgba(0,210,255,0.15);border-color:var(--neon-blue);color:var(--neon-blue);" onclick="switchView('faucet')">💧</button>
+            <button class="btn-action" style="padding:3px 8px;font-size:10px;background:rgba(236,72,153,0.15);border-color:var(--neon-pink);color:var(--neon-pink);" onclick="showVideoAdForFaucet()">🎬</button>
             <div class="user-profile-btn" onclick="switchView('profile')">
                 <img id="navAvatar" src="" class="user-avatar-sm" alt="Avatar">
                 <span id="navUsername">Yüklənir...</span>
             </div>
             <button class="menu-dots-btn" onclick="toggleSidebar()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                     <circle cx="12" cy="12" r="1"/>
                     <circle cx="12" cy="5" r="1"/>
                     <circle cx="12" cy="19" r="1"/>
@@ -1110,7 +1363,9 @@
         </div>
     </header>
 
-    <!-- ============ SIDEBAR ============ -->
+    <!-- ========================================== -->
+    <!-- SIDEBAR -->
+    <!-- ========================================== -->
     <div class="menu-overlay" id="menuOverlay" onclick="toggleSidebar()"></div>
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -1193,7 +1448,9 @@
         </div>
     </div>
 
-    <!-- ============ BOTTOM TAB ============ -->
+    <!-- ========================================== -->
+    <!-- BOTTOM TAB -->
+    <!-- ========================================== -->
     <nav class="bottom-tab-bar">
         <button class="tab-item active" id="tab-market" onclick="switchView('market')">
             <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
@@ -1219,23 +1476,17 @@
         </button>
     </nav>
 
-    <!-- ============ CONTAINER ============ -->
+    <!-- ========================================== -->
+    <!-- CONTAINER -->
+    <!-- ========================================== -->
     <div class="container">
-
-        <!-- ========================================== -->
-        <!-- 📢 MONETAG REKLAM - YUXARI BANNER -->
-        <!-- ========================================== -->
-        <div class="monetag-ad-container" id="monetagTopAd">
-            <span class="ad-label">📢 Reklam</span>
-            <div id="monetagAdSlot"></div>
-        </div>
 
         <!-- ============ FAUCET VIEW ============ -->
         <div id="faucetView" class="app-view">
             <div class="section-header-bar">
                 <div class="section-title">💧 RGN FAUCET</div>
-                <div style="font-family:'JetBrains Mono';font-size:12px;color:var(--text-muted);">
-                    ⏱️ Növbəti: <span id="faucetTimer">Hazır</span>
+                <div style="font-family:'JetBrains Mono';font-size:11px;color:var(--text-muted);">
+                    ⏱️ <span id="faucetTimer">Hazır</span>
                 </div>
             </div>
 
@@ -1245,77 +1496,48 @@
                     <span class="highlight">PULSUZ</span> RGN Qazan
                 </div>
                 <div class="faucet-amount">
-                    <span class="coin">🪙</span> <span id="faucetAmount">0.01</span> RGN
+                    <span id="faucetAmount">0.01</span> RGN
                 </div>
                 <div class="faucet-info">
-                    Hər <span class="timer" id="faucetCooldownDisplay">5 dəqiqə</span> bir dəfə
+                    Hər <span id="faucetCooldownDisplay">5 dəqiqə</span> bir dəfə
                     <br>
-                    <span style="font-size:11px;color:var(--text-muted);">
-                        📢 Faucet açmaq üçün reklam izlə!
+                    <span style="font-size:10px;color:var(--text-muted);">
+                        🎬 Video reklam izləmədən faucet açılmır!
                     </span>
                 </div>
                 <button class="btn-faucet" id="faucetBtn" onclick="claimFaucet()">
                     💧 Faucet Aç
-                    <span class="btn-sub">Pulsuz RGN qazan!</span>
+                    <span class="btn-sub">Əvvəlcə video reklam izlə!</span>
                 </button>
-                <div id="faucetStatus" style="margin-top:12px;font-family:'JetBrains Mono';font-size:13px;min-height:24px;color:var(--text-muted);"></div>
+                <div id="faucetStatus" style="margin-top:10px;font-family:'JetBrains Mono';font-size:12px;min-height:20px;color:var(--text-muted);"></div>
             </div>
 
-            <!-- ========================================== -->
-            <!-- 📢 MONETAG REKLAM - FAUCET DAXİLİ -->
-            <!-- ========================================== -->
+            <!-- 📢 Monetag Banner - Faucet daxili -->
             <div class="monetag-ad-container" id="monetagFaucetAd">
                 <span class="ad-label">📢 Sponsor</span>
                 <div id="monetagFaucetAdSlot"></div>
             </div>
 
             <!-- Faucet Statistikası -->
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px;">
-                <div class="card-panel" style="text-align:center;padding:16px;">
-                    <div style="font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono';">Ümumi Faucet</div>
-                    <div style="font-size:20px;font-weight:700;color:var(--neon-gold);" id="totalFaucetClaimed">0.00 RGN</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px;">
+                <div class="card-panel" style="text-align:center;padding:12px;">
+                    <div style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono';">Ümumi</div>
+                    <div style="font-size:18px;font-weight:700;color:var(--neon-gold);" id="totalFaucetClaimed">0.00 RGN</div>
                 </div>
-                <div class="card-panel" style="text-align:center;padding:16px;">
-                    <div style="font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono';">Bugünkü</div>
-                    <div style="font-size:20px;font-weight:700;color:var(--neon-blue);" id="todayFaucetClaimed">0.00 RGN</div>
+                <div class="card-panel" style="text-align:center;padding:12px;">
+                    <div style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono';">Bugün</div>
+                    <div style="font-size:18px;font-weight:700;color:var(--neon-blue);" id="todayFaucetClaimed">0.00 RGN</div>
                 </div>
-                <div class="card-panel" style="text-align:center;padding:16px;">
-                    <div style="font-size:11px;color:var(--text-muted);font-family:'JetBrains Mono';">Say</div>
-                    <div style="font-size:20px;font-weight:700;color:var(--neon-purple);" id="faucetCount">0</div>
+                <div class="card-panel" style="text-align:center;padding:12px;">
+                    <div style="font-size:10px;color:var(--text-muted);font-family:'JetBrains Mono';">Say</div>
+                    <div style="font-size:18px;font-weight:700;color:var(--neon-purple);" id="faucetCount">0</div>
                 </div>
             </div>
 
-            <!-- ========================================== -->
-            <!-- 📢 MONETAG REKLAM - FAUCET ALTINDA -->
-            <!-- ========================================== -->
+            <!-- 📢 Monetag Banner - Faucet altı -->
             <div class="monetag-ad-container" id="monetagFaucetBottomAd">
                 <span class="ad-label">📢 Reklam</span>
                 <div id="monetagFaucetBottomAdSlot"></div>
-            </div>
-        </div>
-
-        <!-- ============ ADMIN VIEW ============ -->
-        <div id="adminView" class="app-view">
-            <div class="section-header-bar">
-                <div class="section-title" style="color:var(--neon-red);">⚙️ ADMİN PANELİ</div>
-            </div>
-            <div class="card-panel" style="border-color:var(--neon-red);">
-                <h3 style="font-family:'JetBrains Mono';font-size:15px;color:var(--neon-red);margin-bottom:12px;">Sistem Parametrləri</h3>
-                <div class="form-group">
-                    <label>Faucet mükafatı (RGN)</label>
-                    <input type="number" id="adminFaucetAmount" class="form-input" value="0.01" step="0.001" min="0.001">
-                </div>
-                <div class="form-group">
-                    <label>Faucet vaxtı (dəqiqə)</label>
-                    <input type="number" id="adminFaucetCooldown" class="form-input" value="5" min="1" max="60">
-                </div>
-                <button class="btn-action" style="border-color:var(--neon-blue);color:var(--neon-blue);" onclick="adminUpdateFaucet()">💾 Yadda Saxla</button>
-                <hr style="border-color:rgba(255,255,255,0.05);margin:16px 0;">
-                <div class="form-group">
-                    <label>Bütün istifadəçilərə elan</label>
-                    <input type="text" id="adminBroadcastInput" class="form-input" placeholder="Mesaj...">
-                </div>
-                <button class="btn-action" style="border-color:var(--neon-red);color:var(--neon-red);" onclick="adminBroadcast()">📢 Göndər</button>
             </div>
         </div>
 
@@ -1331,19 +1553,19 @@
         <div id="inventoryView" class="app-view">
             <div class="section-header-bar">
                 <div class="section-title">📦 İNVENTAR</div>
-                <div style="font-family:'JetBrains Mono';font-size:13px;color:var(--neon-blue);">
-                    ⚡ Gəlir: <b id="totalHashrate">0.00 RGN/gün</b>
+                <div style="font-family:'JetBrains Mono';font-size:12px;color:var(--neon-blue);">
+                    ⚡ <b id="totalHashrate">0.00 RGN/gün</b>
                 </div>
             </div>
-            <div class="card-panel" style="background:linear-gradient(135deg,rgba(0,210,255,0.06),rgba(16,185,129,0.06));border:1px solid var(--neon-blue);">
-                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+            <div class="card-panel" style="background:linear-gradient(135deg,rgba(0,210,255,0.06),rgba(16,185,129,0.06));border:1px solid var(--neon-blue);padding:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
                     <div>
-                        <h3 style="font-family:'JetBrains Mono';font-size:14px;color:var(--neon-blue);">⛏️ PASSİV QAZANC</h3>
-                        <p style="font-size:12px;color:var(--text-muted);">Yığılan gəliri köçürün:</p>
+                        <h3 style="font-family:'JetBrains Mono';font-size:13px;color:var(--neon-blue);">⛏️ PASSİV QAZANC</h3>
+                        <p style="font-size:11px;color:var(--text-muted);">Yığılan gəliri köçürün:</p>
                     </div>
-                    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-                        <div style="font-family:'JetBrains Mono';font-size:20px;font-weight:700;color:var(--neon-gold);" id="unclaimedRgnDisplay">0.0000 RGN</div>
-                        <button class="btn-action" style="background:rgba(16,185,129,0.15);border-color:var(--neon-green);color:var(--neon-green);" onclick="claimMiningRewards()">📥 Köçür</button>
+                    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                        <div style="font-family:'JetBrains Mono';font-size:18px;font-weight:700;color:var(--neon-gold);" id="unclaimedRgnDisplay">0.0000 RGN</div>
+                        <button class="btn-action" style="background:rgba(16,185,129,0.15);border-color:var(--neon-green);color:var(--neon-green);padding:6px 14px;font-size:11px;" onclick="claimMiningRewards()">📥 Köçür</button>
                     </div>
                 </div>
             </div>
@@ -1354,9 +1576,9 @@
         <div id="chatView" class="app-view">
             <div class="section-header-bar">
                 <div class="section-title">💬 CANLI CHAT</div>
-                <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                     <span class="chat-online-count" id="onlineCount">🟢 0 online</span>
-                    <button class="btn-action" style="padding:4px 12px;font-size:11px;background:rgba(239,68,68,0.1);border-color:var(--neon-red);color:var(--neon-red);" onclick="clearChatHistory()">🗑️</button>
+                    <button class="btn-action" style="padding:3px 10px;font-size:10px;background:rgba(239,68,68,0.1);border-color:var(--neon-red);color:var(--neon-red);" onclick="clearChatHistory()">🗑️</button>
                 </div>
             </div>
             <div class="card-panel" style="padding:0;overflow:hidden;">
@@ -1378,11 +1600,11 @@
                 <div class="section-title">🔄 P2P BAZARI</div>
             </div>
             <div class="card-panel">
-                <h3 style="font-family:'JetBrains Mono';font-size:14px;color:var(--neon-green);margin-bottom:12px;">📤 Maynerini satışa çıxar</h3>
-                <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                    <select class="dropdown-select" id="p2pSellSelect" style="flex:2;"></select>
-                    <input type="number" id="p2pSellPrice" class="form-input" placeholder="Qiymət (RGN)" style="flex:1;" min="0.01" step="0.01">
-                    <button class="btn-action" onclick="createP2PListing()">📢 Elan</button>
+                <h3 style="font-family:'JetBrains Mono';font-size:13px;color:var(--neon-green);margin-bottom:10px;">📤 Maynerini satışa çıxar</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <select class="dropdown-select" id="p2pSellSelect" style="flex:2;padding:6px 10px;font-size:12px;"></select>
+                    <input type="number" id="p2pSellPrice" class="form-input" placeholder="Qiymət" style="flex:1;padding:6px 10px;font-size:12px;" min="0.01" step="0.01">
+                    <button class="btn-action" onclick="createP2PListing()" style="padding:6px 14px;font-size:11px;">📢 Elan</button>
                 </div>
             </div>
             <div class="miners-grid" id="p2pMarketGrid"></div>
@@ -1393,12 +1615,12 @@
             <div class="section-header-bar">
                 <div class="section-title">🎁 MİSTİK SANDIQLAR</div>
             </div>
-            <div class="card-panel" style="text-align:center;max-width:500px;margin:0 auto;">
-                <div style="font-size:64px;margin-bottom:12px;">🎁</div>
-                <h3 style="font-family:'JetBrains Mono';font-size:18px;color:#fff;margin-bottom:8px;">Regnor Mystery Box</h3>
-                <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">20-100 RGN arası mükafat!</p>
-                <button class="btn-action" style="background:rgba(168,85,247,0.15);border-color:var(--neon-purple);color:var(--neon-purple);width:100%;font-size:15px;padding:14px;" onclick="openMysteryBox()">🎲 Aç (50 RGN)</button>
-                <div id="boxResult" style="margin-top:16px;font-family:'JetBrains Mono';font-size:14px;min-height:40px;"></div>
+            <div class="card-panel" style="text-align:center;max-width:450px;margin:0 auto;">
+                <div style="font-size:56px;margin-bottom:10px;">🎁</div>
+                <h3 style="font-family:'JetBrains Mono';font-size:17px;color:#fff;margin-bottom:6px;">Regnor Mystery Box</h3>
+                <p style="color:var(--text-muted);font-size:12px;margin-bottom:14px;">20-100 RGN arası mükafat!</p>
+                <button class="btn-action" style="background:rgba(168,85,247,0.15);border-color:var(--neon-purple);color:var(--neon-purple);width:100%;font-size:14px;padding:12px;" onclick="openMysteryBox()">🎲 Aç (50 RGN)</button>
+                <div id="boxResult" style="margin-top:12px;font-family:'JetBrains Mono';font-size:13px;min-height:30px;"></div>
             </div>
         </div>
 
@@ -1407,16 +1629,16 @@
             <div class="section-header-bar">
                 <div class="section-title">🔗 REFERAL (10%)</div>
             </div>
-            <div class="card-panel" style="max-width:500px;margin:0 auto;text-align:center;">
-                <h3 style="font-family:'JetBrains Mono';font-size:16px;color:var(--neon-gold);margin-bottom:12px;">👥 Dostlarını dəvət et!</h3>
-                <p style="color:var(--text-muted);font-size:13px;margin-bottom:16px;">
+            <div class="card-panel" style="max-width:450px;margin:0 auto;text-align:center;">
+                <h3 style="font-family:'JetBrains Mono';font-size:15px;color:var(--neon-gold);margin-bottom:10px;">👥 Dostlarını dəvət et!</h3>
+                <p style="color:var(--text-muted);font-size:12px;margin-bottom:14px;">
                     Dostlarının qazancından <b style="color:var(--neon-gold);">10%</b> komissiya!
                 </p>
                 <div class="form-group">
                     <label>Linkin:</label>
-                    <input type="text" id="referralLinkInput" class="form-input" readonly style="text-align:center;font-family:'JetBrains Mono';">
+                    <input type="text" id="referralLinkInput" class="form-input" readonly style="text-align:center;font-family:'JetBrains Mono';font-size:12px;">
                 </div>
-                <button class="btn-action" onclick="copyReferralLink()">📋 Kopyala</button>
+                <button class="btn-action" onclick="copyReferralLink()" style="padding:8px 20px;font-size:12px;">📋 Kopyala</button>
             </div>
         </div>
 
@@ -1450,28 +1672,53 @@
                 <div class="profile-flex">
                     <img id="profileAvatarLg" src="" class="profile-avatar-lg" alt="Avatar">
                     <div>
-                        <h2 id="profileNameDisplay" style="margin-bottom:4px;">Yüklənir...</h2>
-                        <p style="font-family:'JetBrains Mono';font-size:12px;color:var(--neon-gold);">Rank: <span id="userRankBadge">Mayner</span></p>
-                        <p style="font-family:'JetBrains Mono';font-size:11px;color:var(--text-muted);">ID: <span id="userIdDisplay">-</span></p>
+                        <h2 id="profileNameDisplay" style="font-size:18px;margin-bottom:2px;">Yüklənir...</h2>
+                        <p style="font-family:'JetBrains Mono';font-size:11px;color:var(--neon-gold);">Rank: <span id="userRankBadge">Mayner</span></p>
+                        <p style="font-family:'JetBrains Mono';font-size:10px;color:var(--text-muted);">ID: <span id="userIdDisplay">-</span></p>
                     </div>
                 </div>
             </div>
             <div class="card-panel">
-                <h3 style="font-family:'JetBrains Mono';font-size:14px;color:var(--neon-blue);margin-bottom:16px;">⚙️ TƏNZİMLƏ</h3>
+                <h3 style="font-family:'JetBrains Mono';font-size:13px;color:var(--neon-blue);margin-bottom:14px;">⚙️ TƏNZİMLƏ</h3>
                 <div class="form-group">
                     <label>Ad</label>
-                    <input type="text" id="usernameInput" class="form-input">
+                    <input type="text" id="usernameInput" class="form-input" style="font-size:13px;">
                 </div>
                 <div class="form-group">
                     <label>Avatar</label>
                     <div class="avatar-selection" id="avatarSelector"></div>
                 </div>
-                <button class="btn-action" onclick="saveProfile()">💾 Yadda Saxla</button>
+                <button class="btn-action" onclick="saveProfile()" style="padding:8px 20px;font-size:12px;">💾 Yadda Saxla</button>
+            </div>
+        </div>
+
+        <!-- ============ ADMIN VIEW ============ -->
+        <div id="adminView" class="app-view">
+            <div class="section-header-bar">
+                <div class="section-title" style="color:var(--neon-red);">⚙️ ADMİN PANELİ</div>
+            </div>
+            <div class="card-panel" style="border-color:var(--neon-red);">
+                <h3 style="font-family:'JetBrains Mono';font-size:14px;color:var(--neon-red);margin-bottom:10px;">Sistem Parametrləri</h3>
+                <div class="form-group">
+                    <label>Faucet mükafatı (RGN)</label>
+                    <input type="number" id="adminFaucetAmount" class="form-input" value="0.01" step="0.001" min="0.001">
+                </div>
+                <div class="form-group">
+                    <label>Faucet vaxtı (dəqiqə)</label>
+                    <input type="number" id="adminFaucetCooldown" class="form-input" value="5" min="1" max="60">
+                </div>
+                <button class="btn-action" style="border-color:var(--neon-blue);color:var(--neon-blue);font-size:12px;padding:6px 16px;" onclick="adminUpdateFaucet()">💾 Yadda Saxla</button>
+                <hr style="border-color:rgba(255,255,255,0.05);margin:14px 0;">
+                <div class="form-group">
+                    <label>Bütün istifadəçilərə elan</label>
+                    <input type="text" id="adminBroadcastInput" class="form-input" placeholder="Mesaj...">
+                </div>
+                <button class="btn-action" style="border-color:var(--neon-red);color:var(--neon-red);font-size:12px;padding:6px 16px;" onclick="adminBroadcast()">📢 Göndər</button>
             </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- 📢 MONETAG REKLAM - ALT BANNER -->
+        <!-- 📢 MONETAG BANNER - ALT -->
         <!-- ========================================== -->
         <div class="monetag-ad-container" id="monetagBottomAd">
             <span class="ad-label">📢 Reklam</span>
@@ -1670,37 +1917,25 @@
         }
 
         // =============================================
-        // FAUCET FUNKSİYALARI (REKLAM MƏCBURİ)
+        // FAUCET FUNKSİYALARI (Video Reklam Məcburi)
         // =============================================
         let faucetAdWatched = false;
 
         window.watchFaucetAd = function() {
-            showToast("📺 Reklam yüklənir...", "ad");
-            
-            // Monetag interstitial göstər
-            const adShown = showMonetagInterstitial();
-            
-            if (adShown) {
-                faucetAdWatched = true;
-                localStorage.setItem('faucet_ad_watched', 'true');
-                document.getElementById('faucetStatus').innerHTML = '✅ Reklam izləndi! İndi faucet aça bilərsiniz.';
-                document.getElementById('faucetBtn').innerHTML = '💧 Faucet Aç <span class="btn-sub">Hazırdır!</span>';
-                showToast("✅ Reklam izləndi! Faucet açın!", "success");
-            } else {
-                showToast("⚠️ Reklam yüklənə bilmədi. Yenidən cəhd edin.", "error");
-            }
+            showToast("🎬 Video reklam yüklənir...", "ad");
+            showVideoAdForFaucet();
         };
 
         window.claimFaucet = async function() {
             triggerHaptic('heavy');
 
-            // Reklam yoxlaması - Faucet üçün mütləq reklam!
+            // Reklam yoxlaması - Faucet üçün mütləq video reklam!
             const adWatched = localStorage.getItem('faucet_ad_watched') === 'true' || faucetAdWatched;
             
             if (!adWatched) {
-                showToast("📢 Əvvəlcə reklam izləməlisiniz!", "ad");
-                // Reklam göstər
-                window.watchFaucetAd();
+                showToast("🎬 Əvvəlcə video reklam izləməlisiniz!", "ad");
+                // Video reklam göstər
+                await showVideoAdForFaucet();
                 return;
             }
 
@@ -1745,11 +1980,11 @@
             showToast(`💧 +${reward.toFixed(3)} RGN faucetdən!`, "gold");
             
             const btn = document.getElementById('faucetBtn');
-            btn.innerHTML = '💧 Faucet Aç <span class="btn-sub">Əvvəlcə reklam izlə!</span>';
+            btn.innerHTML = '💧 Faucet Aç <span class="btn-sub">Əvvəlcə video reklam izlə!</span>';
             
             startFaucetTimer();
 
-            // Faucetdən sonra interstitial reklam göstər
+            // Faucetdən sonra Monetag interstitial göstər
             setTimeout(() => {
                 showMonetagInterstitial();
             }, 1000);
@@ -1779,7 +2014,7 @@
                         clearInterval(interval);
                         timerEl.textContent = '✅ Hazır!';
                         btn.disabled = false;
-                        btn.innerHTML = '💧 Faucet Aç <span class="btn-sub">Reklam izlə!</span>';
+                        btn.innerHTML = '💧 Faucet Aç <span class="btn-sub">Video reklam izlə!</span>';
                     }
                 }, 1000);
             }
@@ -1942,7 +2177,7 @@
                 const snapshot = await getDocs(collection(db, "chat_messages"));
                 snapshot.forEach(doc => deleteDoc(doc.ref));
                 showToast("Chat təmizləndi!", "success");
-                document.getElementById('chatMessages').innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:40px;">Chat boşdur.</p>`;
+                document.getElementById('chatMessages').innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:30px;">Chat boşdur.</p>`;
             } catch (e) { showToast("Xəta baş verdi.", "error"); }
         };
 
@@ -2003,7 +2238,7 @@
             p2pSelect.innerHTML = '<option value="">Mayner seçin...</option>';
 
             if (userState.inventory.length === 0) {
-                grid.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:40px;">📭 İnventar boşdur.</p>`;
+                grid.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:30px;">📭 İnventar boşdur.</p>`;
                 document.getElementById('totalHashrate').textContent = "0.00 RGN/gün";
                 return;
             }
@@ -2124,7 +2359,7 @@
                 const snapshot = await getDocs(collection(db, "p2p_listings"));
                 grid.innerHTML = '';
                 if (snapshot.empty) {
-                    grid.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:40px;">📭 Aktiv elan yoxdur.</p>`;
+                    grid.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:30px;">📭 Aktiv elan yoxdur.</p>`;
                     return;
                 }
                 snapshot.forEach((docSnap) => {
@@ -2149,7 +2384,7 @@
                     `;
                 });
             } catch (e) {
-                grid.innerHTML = `<p style="color:var(--neon-red);text-align:center;padding:40px;">Xəta baş verdi.</p>`;
+                grid.innerHTML = `<p style="color:var(--neon-red);text-align:center;padding:30px;">Xəta baş verdi.</p>`;
             }
         };
 
@@ -2295,7 +2530,7 @@
                     `;
                 });
             } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--neon-red);padding:20px;">Xəta baş verdi.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--neon-red);padding:16px;">Xəta baş verdi.</td></tr>`;
             }
         };
 
@@ -2349,7 +2584,7 @@
         }
 
         // =============================================
-        // NAVİQASİYA (Reklam ilə)
+        // NAVİQASİYA
         // =============================================
         let lastAdTime = 0;
         const adInterval = (window.monetagConfig?.interval || 30) * 1000;
@@ -2377,7 +2612,6 @@
                 if (msgs) msgs.scrollTop = msgs.scrollHeight;
             }
 
-            // Hər view dəyişmədə reklam göstər (interval ilə)
             const now = Date.now();
             if (now - lastAdTime >= adInterval) {
                 lastAdTime = now;
@@ -2429,7 +2663,6 @@
                 userState.referredBy = ref;
             }
 
-            // Faucet üçün reklam statusu
             localStorage.setItem('faucet_ad_watched', 'false');
 
             await loadFaucetConfig();
@@ -2453,14 +2686,12 @@
             startAutoSave();
             renderLeaderboard();
 
-            // İlk reklamı göstər (5 saniyə sonra)
             setTimeout(() => {
                 showMonetagInterstitial();
             }, 5000);
 
-            // Faucet reklam xatırlatması
             setTimeout(() => {
-                document.getElementById('faucetStatus').innerHTML = '📢 Faucet açmaq üçün əvvəlcə reklam izləyin!';
+                document.getElementById('faucetStatus').innerHTML = '🎬 Faucet açmaq üçün video reklam izləyin!';
             }, 2000);
 
             showToast("✅ Sistem hazırdır!", "success");
@@ -2469,4 +2700,4 @@
         window.onload = initApp;
     </script>
 </body>
-                            </html>
+                        </html>
