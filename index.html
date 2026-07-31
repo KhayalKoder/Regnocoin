@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusCloud // Regnorcoin Mining Ecosystem (Buy, Sell & Boxes)</title>
+    <title>NexusCloud // Regnorcoin Mining Ecosystem (3-Month ROI Balance)</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -670,7 +670,7 @@
             <div class="menu-item" onclick="switchView('inventory'); toggleSidebar();">
                 <div class="menu-item-left">
                     <svg class="menu-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                    İnventar & Satış
+                    İnventar & Mayning
                 </div>
             </div>
             <div class="menu-item" onclick="switchView('boxes'); toggleSidebar();">
@@ -722,14 +722,27 @@
             <div class="miners-grid" id="minersMarketGrid"></div>
         </div>
 
-        <!-- 2. İNVENTAR & SATIŞ VIEW -->
+        <!-- 2. İNVENTAR & MAYNİNG VIEW -->
         <div id="inventoryView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title">ŞƏXSİ İNVENTAR & SATIŞ BAZARI</div>
+                <div class="section-title">ŞƏXSİ İNVENTAR & 3 AYLIQ ROI QAZANC</div>
                 <div style="font-family: 'JetBrains Mono'; font-size: 13px; color: var(--neon-blue);">
                     Ümumi Güc: <b id="totalHashrate">0 GH/s</b>
                 </div>
             </div>
+
+            <!-- Mining Earnings Panel -->
+            <div class="card-panel" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: linear-gradient(135deg, rgba(0,210,255,0.05), rgba(16,185,129,0.05)); border: 1px solid var(--neon-green);">
+                <div>
+                    <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-green); margin-bottom: 4px;">// AKTİV MƏDƏN GƏLİRİ (3 Ay ROI)</h3>
+                    <p style="font-size: 12px; color: var(--text-muted);">Maynerləriniz tərəfindən qazılan və hələ toplanmamış RGN miqdarı:</p>
+                </div>
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <div style="font-family: 'JetBrains Mono'; font-size: 20px; font-weight: 700; color: var(--neon-gold);" id="unclaimedRgnDisplay">0.0000 RGN</div>
+                    <button class="btn-action" style="background: rgba(16, 185, 129, 0.15); border-color: var(--neon-green); color: var(--neon-green);" onclick="claimMiningRewards()">Balansa Köçir 📥</button>
+                </div>
+            </div>
+
             <div class="miners-grid" id="inventoryGrid"></div>
         </div>
 
@@ -745,7 +758,7 @@
                 <div style="font-size: 64px; margin-bottom: 16px; animation: pulse 2s infinite;">🎁</div>
                 <h3 style="font-family: 'JetBrains Mono'; font-size: 18px; color: #fff; margin-bottom: 8px;">Regnor Mystery Box</h3>
                 <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">
-                    Bu sandığı açaraq dəyərli maynerlər və ya böyük məbləğdə RGN qazana bilərsiniz. Unutmayın, dəyərli əşyaların çıxma ehtimalı çox azdır!
+                    Bu sandığı açaraq dəyərli maynerlər və ya böyük məbləğdə RGN qazana bilərsiniz. Dəyərli hədiyyələrin çıxma ehtimalı çox azdır!
                 </p>
                 <button class="btn-action" style="background: rgba(168, 85, 247, 0.15); border-color: var(--neon-purple); color: var(--neon-purple); width: 100%; font-size: 15px; padding: 14px;" onclick="openMysteryBox()">Sandığı Aç (250 RGN)</button>
                 <div id="boxResult" style="margin-top: 20px; font-family: 'JetBrains Mono'; font-size: 14px; min-height: 50px; padding: 10px; border-radius: 8px;"></div>
@@ -892,7 +905,8 @@
                 ETH: 1.2,
                 SOL: 10.0
             },
-            inventory: []
+            inventory: [],
+            unclaimedRgn: 0.00
         };
 
         const avatarsList = [
@@ -926,6 +940,20 @@
             renderProfileData();
             renderAvatarSelector();
             updateTopUI();
+            
+            // Mining Loop (3-Month ROI: 90 days = 7,776,000 seconds. Price/Power ratio ensures ~90 days recovery)
+            setInterval(() => {
+                let totalPower = 0;
+                userState.inventory.forEach(item => {
+                    totalPower += item.power * item.qty;
+                });
+                if (totalPower > 0) {
+                    // Earning rate calibrated for 3-month (90 days) payback period based on price-to-power scaling
+                    let earnedPerSec = totalPower * (1 / 360 / 86400); 
+                    userState.unclaimedRgn += earnedPerSec;
+                    document.getElementById('unclaimedRgnDisplay').innerText = userState.unclaimedRgn.toFixed(4) + " RGN";
+                }
+            }, 1000);
         }
 
         function toggleSidebar() {
@@ -1052,6 +1080,19 @@
             alert(`Uğurlu satış! ${qtyToSell} ədəd ${item.name} satıldı. Balansınıza +${refund.toFixed(2)} RGN əlavə olundu.`);
         }
 
+        function claimMiningRewards() {
+            if (userState.unclaimedRgn <= 0) {
+                alert("Toplanacaq mədən gəliri yoxdur!");
+                return;
+            }
+            userState.balances.RGN += userState.unclaimedRgn;
+            let claimed = userState.unclaimedRgn;
+            userState.unclaimedRgn = 0;
+            updateTopUI();
+            document.getElementById('unclaimedRgnDisplay').innerText = "0.0000 RGN";
+            alert(`Uğurla toplandı! Balansınıza +${claimed.toFixed(2)} RGN əlavə olundu.`);
+        }
+
         function renderInventory() {
             const grid = document.getElementById('inventoryGrid');
             let totalPower = 0;
@@ -1060,6 +1101,7 @@
             if (userState.inventory.length === 0) {
                 grid.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">İnventarınızda hələ mayning avadanlığı yoxdur. Bazardan ala bilərsiniz.</p>`;
                 document.getElementById('totalHashrate').innerText = "0 GH/s";
+                document.getElementById('unclaimedRgnDisplay').innerText = "0.0000 RGN";
                 return;
             }
 
@@ -1107,24 +1149,21 @@
             userState.balances.RGN -= boxCost;
             updateTopUI();
 
-            let rand = Math.random() * 100; // 0 - 100%
+            let rand = Math.random() * 100;
 
             if (rand < 55) {
-                // 55% ehtimal: Kiçik RGN bonusu (50 RGN)
                 let prize = 50;
                 userState.balances.RGN += prize;
                 resDiv.style.background = "rgba(239, 68, 68, 0.1)";
                 resDiv.style.border = "1px solid var(--neon-red)";
                 resDiv.innerHTML = `⚠️ Təəssüf, kiçik mükafat çıxdı: <b style="color:var(--neon-gold);">+${prize} RGN</b> qazandınız.`;
             } else if (rand < 82) {
-                // 27% ehtimal: Orta RGN bonusu (150 RGN)
                 let prize = 150;
                 userState.balances.RGN += prize;
                 resDiv.style.background = "rgba(245, 158, 11, 0.1)";
                 resDiv.style.border = "1px solid var(--neon-gold)";
                 resDiv.innerHTML = `🎁 Orta mükafat! Balansınıza <b style="color:var(--neon-gold);">+${prize} RGN</b> əlavə olundu.`;
             } else if (rand < 93) {
-                // 11% ehtimal: Adi/Orta Mayner (L4 və ya L3)
                 let pool = minersDatabase.filter(m => m.tier === 'L4' || m.tier === 'L3');
                 let foundMiner = pool[Math.floor(Math.random() * pool.length)];
                 let existing = userState.inventory.find(i => i.id === foundMiner.id);
@@ -1133,14 +1172,12 @@
                 resDiv.style.border = "1px solid var(--neon-blue)";
                 resDiv.innerHTML = `🔥 Təbriklər! Yeni mayner qazandınız: <b style="color:var(--neon-blue);">${foundMiner.name} (${foundMiner.tier})</b>!`;
             } else if (rand < 98) {
-                // 5% ehtimal: Böyük RGN mükafatı (1000 RGN)
                 let prize = 1000;
                 userState.balances.RGN += prize;
                 resDiv.style.background = "rgba(16, 185, 129, 0.1)";
                 resDiv.style.border = "1px solid var(--neon-green)";
                 resDiv.innerHTML = `⚡ ƏLA! Bəxtiniz gətirdi, <b style="color:var(--neon-green);">+${prize} RGN</b> böyük mükafat vurdunuz!`;
             } else {
-                // 2% ehtimal: Çox Nadir / Elit Mayner (Ultra və ya Elite) -> Çıxma ehtimalı çox azdır!
                 let pool = minersDatabase.filter(m => m.tier === 'Elite' || m.tier === 'L1');
                 let foundMiner = pool[Math.floor(Math.random() * pool.length)];
                 let existing = userState.inventory.find(i => i.id === foundMiner.id);
