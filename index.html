@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusCloud // Regnorcoin Mining Ecosystem (Pro Features)</title>
+    <title>NexusCloud // Regnorcoin Mining Ecosystem (Balanced Economy)</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -15,10 +15,8 @@
             --neon-gold: #f59e0b;
             --neon-purple: #a855f7;
             --neon-red: #ef4444;
-            --neon-pink: #ec4899;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
-            --border-glass: rgba(0, 210, 255, 0.15);
         }
 
         * {
@@ -352,7 +350,6 @@
             height: 100%;
             object-fit: contain;
             padding: 10px;
-            transition: 0.3s;
         }
 
         .price-tag-top {
@@ -589,7 +586,7 @@
             <div class="brand-logo">RGN</div>
             <div class="balance-badge">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"></circle><path d="M12 6v12M15 9.5H9.5a1.5 1.5 0 0 0 0 3h5a1.5 1.5 0 0 1 0 3H9"></path></svg>
-                <span id="topRegnorBalance">0.00</span> RGN
+                <span id="topRegnorBalance">50.00</span> RGN
             </div>
         </div>
         <div class="hud-right">
@@ -614,7 +611,7 @@
             <div class="menu-item" onclick="switchView('market'); toggleSidebar();">
                 <div class="menu-item-left">
                     <svg class="menu-icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
-                    Bazar (100 Kristal Mayner)
+                    Bazar (100 Balanslı Mayner)
                 </div>
                 <span class="badge-sale">100 Model</span>
             </div>
@@ -670,11 +667,11 @@
         
         <div id="marketView" class="app-view active">
             <div class="section-header-bar">
-                <div class="section-title">100 KRİSTAL MAYNER BAZARI</div>
+                <div class="section-title">100 BALANSLI MAYNER BAZARI ($1-dan başlayır, 90 gün ROI)</div>
                 <div class="filters-wrapper">
                     <select class="dropdown-select" id="sortSelect" onchange="renderMarket()">
+                        <option value="price-asc">Qiymət: Azdan çoxuna ($1+)</option>
                         <option value="price-desc">Qiymət: Çoxdan aza</option>
-                        <option value="price-asc">Qiymət: Azdan çoxuna</option>
                     </select>
                     <input type="text" id="searchInput" class="filter-input" placeholder="Ada görə axtar..." onkeyup="renderMarket()">
                 </div>
@@ -686,14 +683,14 @@
             <div class="section-header-bar">
                 <div class="section-title">ŞƏXSİ İNVENTAR & YÜKSƏLTMƏ</div>
                 <div style="font-family: 'JetBrains Mono'; font-size: 13px; color: var(--neon-blue);">
-                    Ümumi Hash Gücü: <b id="totalHashrate">0 H/s</b>
+                    Aktiv Gəlir Sürəti: <b id="totalHashrate">0.00 RGN/gün</b>
                 </div>
             </div>
 
             <div class="card-panel" style="background: linear-gradient(135deg, rgba(0,210,255,0.06), rgba(16,185,129,0.06)); border: 1px solid var(--neon-blue);">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
                     <div>
-                        <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-blue); margin-bottom: 4px;">// PASSİV QAZANC</h3>
+                        <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-blue); margin-bottom: 4px;">// PASSİV QAZANC (90 Günlük ROI)</h3>
                         <p style="font-size: 12px; color: var(--text-muted);">Yığılan mədən gəlirini balansa köçürün:</p>
                     </div>
                     <div style="display: flex; align-items: center; gap: 16px;">
@@ -727,7 +724,7 @@
             <div class="card-panel" style="text-align: center; max-width: 600px; margin: 0 auto;">
                 <div style="font-size: 64px; margin-bottom: 16px;">🎁</div>
                 <h3 style="font-family: 'JetBrains Mono'; font-size: 18px; color: #fff; margin-bottom: 8px;">Regnor Mystery Box</h3>
-                <button class="btn-action" style="background: rgba(168, 85, 247, 0.15); border-color: var(--neon-purple); color: var(--neon-purple); width: 100%; font-size: 15px; padding: 14px;" onclick="openMysteryBox()">Sandığı Aç (250 RGN)</button>
+                <button class="btn-action" style="background: rgba(168, 85, 247, 0.15); border-color: var(--neon-purple); color: var(--neon-purple); width: 100%; font-size: 15px; padding: 14px;" onclick="openMysteryBox()">Sandığı Aç (50 RGN)</button>
                 <div id="boxResult" style="margin-top: 20px; font-family: 'JetBrains Mono'; font-size: 14px; min-height: 50px; padding: 10px; border-radius: 8px;"></div>
             </div>
         </div>
@@ -826,23 +823,17 @@
         const prefixList = ["Nano", "Micro", "Quantum", "Plasma", "Aether", "Solar", "Lunar", "Astral", "Void", "Nova"];
         const suffixList = ["Shard", "Cluster", "Node", "Monolith", "Prism", "Crystal", "Core", "Spire", "Matrix", "Gem"];
 
-        // Dinamik hashrate vahidlərinə görə çevirmə funksiyası
-        function formatHashrate(val) {
-            if (val >= 1e15) return (val / 1e15).toFixed(2) + ' PH/s';
-            if (val >= 1e12) return (val / 1e12).toFixed(2) + ' TH/s';
-            if (val >= 1e9) return (val / 1e9).toFixed(2) + ' GH/s';
-            if (val >= 1e6) return (val / 1e6).toFixed(2) + ' MH/s';
-            if (val >= 1e3) return (val / 1e3).toFixed(2) + ' KH/s';
-            return val.toFixed(0) + ' H/s';
-        }
-
-        // 100 fərqli aparat üçün genişlənən xam hashrate güc hesablama alqoritmi
+        // 100 balanslı mayner quruluşu: $1-dan (1 RGN) başlayır, 90 günlük dəqiq ROI təmin edir
         for (let i = 1; i <= 100; i++) {
-            let price = parseFloat((5 + (3500 * Math.pow((i - 1) / 99, 1.35))).toFixed(2));
-            let tier = price < 50 ? 'L4' : price < 250 ? 'L3' : price < 700 ? 'L2' : price < 1500 ? 'L1' : 'Elite';
+            // Eksponensial balanslı qiymət artımı (1 RGN-dən ~1500 RGN-ə qədər)
+            let price = parseFloat((Math.pow(1.078, i - 1)).toFixed(2));
             
-            // Xam güc: 500 H/s-dən başlayaraq milyonlarla TH/s və PH/s-ə qədər artır
-            let power = Math.round(500 * Math.pow(1.145, i - 1));
+            // Səviyyə bölgüsü (Tier)
+            let tier = i <= 25 ? 'L4' : i <= 55 ? 'L3' : i <= 80 ? 'L2' : i <= 95 ? 'L1' : 'Elite';
+            
+            // 90 gün (3 ay) ərzində ana paranın geri çıxarılması düsturu: Gündəlik gəlir = Qiymət / 90
+            let dailyEarnings = price / 90;
+            let earningPerSec = dailyEarnings / 86400; // Saniyəlik RGN qazancı
 
             let hue1 = (i * 37) % 360;
             let color1 = `hsl(${hue1}, 90%, 55%)`;
@@ -854,8 +845,8 @@
                 id: 'm' + i,
                 name: name,
                 tier: tier,
-                power: power,
                 price: price,
+                earningPerSec: earningPerSec,
                 upgradeLevel: 0,
                 image: 'data:image/svg+xml;utf8,' + encodeURIComponent(svgString)
             });
@@ -864,7 +855,7 @@
         let userState = {
             name: "SingleKing67",
             avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=SingleKing67",
-            balances: { RGN: 150.00, USDT: 0.00, BTC: 0.00 },
+            balances: { RGN: 50.00, USDT: 0.00, BTC: 0.00 },
             inventory: [],
             unclaimedRgn: 0.00,
             referredBy: null
@@ -985,8 +976,8 @@
                     minerId: item.id,
                     name: item.name,
                     tier: item.tier,
-                    power: item.power,
                     price: price,
+                    earningPerSec: item.earningPerSec,
                     image: item.image,
                     createdAt: new Date()
                 });
@@ -1012,6 +1003,7 @@
                 querySnapshot.forEach((docSnap) => {
                     let listing = docSnap.data();
                     let docId = docSnap.id;
+                    let dailyReturn = (listing.earningPerSec * 86400).toFixed(2);
                     grid.innerHTML += `
                         <div class="miner-card">
                             <div>
@@ -1024,9 +1016,9 @@
                                     <div class="price-tag-top">${listing.price} RGN</div>
                                 </div>
                                 <div class="miner-name">${listing.name}</div>
-                                <div class="miner-specs"><span>⚡ Güc: <b>${formatHashrate(listing.power)}</b></span></div>
+                                <div class="miner-specs"><span>📈 Gəlir: <b>+${dailyReturn} RGN/gün</b></span></div>
                             </div>
-                            <button class="btn-buy" onclick="buyP2PMiningItem('${docId}', ${listing.price}, '${listing.minerId}', '${listing.name}', '${listing.tier}', ${listing.power}, '${listing.image}', '${listing.seller}')">Al</button>
+                            <button class="btn-buy" onclick="buyP2PMiningItem('${docId}', ${listing.price}, '${listing.minerId}', '${listing.name}', '${listing.tier}', ${listing.earningPerSec}, '${listing.image}', '${listing.seller}')">Al</button>
                         </div>
                     `;
                 });
@@ -1035,7 +1027,7 @@
             }
         }
 
-        window.buyP2PMiningItem = async function(docId, price, minerId, name, tier, power, image, seller) {
+        window.buyP2PMiningItem = async function(docId, price, minerId, name, tier, earningPerSec, image, seller) {
             if (seller === userState.name) {
                 alert("Öz elanınızı ala bilməzsiniz!");
                 return;
@@ -1048,7 +1040,7 @@
             userState.balances.RGN -= price;
             let existing = userState.inventory.find(i => i.id === minerId);
             if (existing) { existing.qty += 1; }
-            else { userState.inventory.push({ id: minerId, name, tier, power, price, upgradeLevel: 0, image, qty: 1 }); }
+            else { userState.inventory.push({ id: minerId, name, tier, price, earningPerSec, upgradeLevel: 0, image, qty: 1 }); }
 
             await deleteDoc(doc(db, "p2p_listings", docId));
             updateTopUI();
@@ -1061,7 +1053,7 @@
         window.upgradeMiner = function(minerId) {
             let item = userState.inventory.find(i => i.id === minerId);
             if (!item) return;
-            let upgradeCost = Math.round(item.price * 0.5);
+            let upgradeCost = Math.round(item.price * 0.4);
 
             if (userState.balances.RGN < upgradeCost) {
                 alert(`Yüksəltmək üçün balansınız çatmır! Lazımdır: ${upgradeCost} RGN`);
@@ -1070,21 +1062,21 @@
 
             userState.balances.RGN -= upgradeCost;
             item.upgradeLevel = (item.upgradeLevel || 0) + 1;
-            item.power = Math.round(item.power * 1.25);
+            item.earningPerSec *= 1.20; // 20% daha sürətli qazanc (ROI sürətlənir)
 
             updateTopUI();
             renderInventory();
             saveUserDataToFirebase();
-            alert(`Təbriklər! Mayner səviyyəsi artırıldı (+25% güc).`);
+            alert(`Təbriklər! Mayner səviyyəsi artırıldı (+20% qazanc sürəti).`);
         }
 
         window.claimFreeFaucet = function() {
-            let bonus = 10.00;
+            let bonus = 5.00;
             userState.balances.RGN += bonus;
             rewardReferrer(bonus);
             updateTopUI();
             saveUserDataToFirebase();
-            alert("Təbriklər! Faucet bonusundan +10.00 RGN qazandınız.");
+            alert("Təbriklər! Faucet bonusundan +5.00 RGN qazandınız.");
         }
 
         window.claimMiningRewards = function() {
@@ -1119,12 +1111,14 @@
 
             document.getElementById('referralLinkInput').value = window.location.origin + window.location.pathname + "?ref=" + userState.name;
 
+            // Passiv qazanc dövrü (Saniyəlik hesablama)
             setInterval(() => {
-                let totalPower = 0;
-                userState.inventory.forEach(item => { totalPower += item.power * item.qty; });
-                if (totalPower > 0) {
-                    let earnedPerSec = totalPower * (1 / 3000000 / 86400); // Balanslaşdırılmış qazanc əmsalı
-                    userState.unclaimedRgn += earnedPerSec;
+                let totalEarningPerSec = 0;
+                userState.inventory.forEach(item => {
+                    totalEarningPerSec += item.earningPerSec * item.qty;
+                });
+                if (totalEarningPerSec > 0) {
+                    userState.unclaimedRgn += totalEarningPerSec;
                     document.getElementById('unclaimedRgnDisplay').innerText = userState.unclaimedRgn.toFixed(4) + " RGN";
                 }
             }, 1000);
@@ -1156,14 +1150,22 @@
             const grid = document.getElementById('minersMarketGrid');
             grid.innerHTML = '';
             minersDatabase.forEach(miner => {
+                let dailyProfit = (miner.earningPerSec * 86400).toFixed(2);
                 grid.innerHTML += `
                     <div class="miner-card">
                         <div>
-                            <div class="card-top-tags"><span class="tier-badge">${miner.tier}</span><span style="color:var(--neon-green)">⚡ ${formatHashrate(miner.power)}</span></div>
-                            <div class="miner-preview"><img src="${miner.image}"><div class="price-tag-top">${miner.price.toFixed(2)} RGN</div></div>
+                            <div class="card-top-tags">
+                                <span class="tier-badge">${miner.tier}</span>
+                                <span style="font-size: 11px; color: var(--neon-green)">90 Gün ROI</span>
+                            </div>
+                            <div class="miner-preview">
+                                <img src="${miner.image}">
+                                <div class="price-tag-top">${miner.price.toFixed(2)} RGN</div>
+                            </div>
                             <div class="miner-name">${miner.name}</div>
+                            <div class="miner-specs"><span>📈 Gəlir: <b>+${dailyProfit} RGN/gün</b></span></div>
                         </div>
-                        <button class="btn-buy" onclick="buyMiner('${miner.id}')">Al</button>
+                        <button class="btn-buy" onclick="buyMiner('${miner.id}')">Al ($${miner.price})</button>
                     </div>
                 `;
             });
@@ -1177,49 +1179,52 @@
                 if (existing) { existing.qty += 1; } else { userState.inventory.push({ ...miner, qty: 1 }); }
                 updateTopUI();
                 saveUserDataToFirebase();
-                alert("Uğurlu alış!");
+                alert("Uğurlu alış! 90 gün ərzində ana paranız qazanc olaraq geri qayıdacaq.");
             } else { alert("Balans çatmır!"); }
         }
 
         window.renderInventory = function() {
             const grid = document.getElementById('inventoryGrid');
             const p2pSelect = document.getElementById('p2pSellSelect');
-            let totalPower = 0;
+            let totalDailyGain = 0;
             grid.innerHTML = '';
             p2pSelect.innerHTML = '';
 
             if (userState.inventory.length === 0) {
                 grid.innerHTML = `<p style="color:var(--text-muted);">İnventarınız boşdur.</p>`;
-                document.getElementById('totalHashrate').innerText = "0 H/s";
+                document.getElementById('totalHashrate').innerText = "0.00 RGN/gün";
                 return;
             }
 
             userState.inventory.forEach(item => {
-                let itemPower = item.power * item.qty;
-                totalPower += itemPower;
-                let upgradeCost = Math.round(item.price * 0.5);
+                let itemDailyGain = (item.earningPerSec * 86400) * item.qty;
+                totalDailyGain += itemDailyGain;
+                let upgradeCost = Math.round(item.price * 0.4);
 
                 p2pSelect.innerHTML += `<option value="${item.id}">${item.name} (${item.tier})</option>`;
 
                 grid.innerHTML += `
                     <div class="miner-card">
                         <div>
-                            <div class="card-top-tags"><span class="tier-badge">${item.tier}</span><span style="color:var(--neon-green)">x${item.qty}</span></div>
+                            <div class="card-top-tags"><span class="tier-badge">${item.tier}</span><span style="color: var(--neon-green)">Say: x${item.qty}</span></div>
                             <div class="miner-preview"><img src="${item.image}"><div class="price-tag-top">${item.price.toFixed(2)} RGN</div></div>
                             <div class="miner-name">${item.name}</div>
-                            <div class="miner-specs"><span>⚡ Güc: <b>${formatHashrate(itemPower)}</b></span><span>Səviyyə: <b>Lvl ${item.upgradeLevel || 0}</b></span></div>
+                            <div class="miner-specs">
+                                <span>📈 Gəlir: <b>+${itemDailyGain.toFixed(2)} RGN/gün</b></span>
+                                <span>Səviyyə: <b>Lvl ${item.upgradeLevel || 0}</b></span>
+                            </div>
                         </div>
                         <button class="btn-upgrade" onclick="upgradeMiner('${item.id}')">Yüksəlt (${upgradeCost} RGN)</button>
                     </div>
                 `;
             });
-            document.getElementById('totalHashrate').innerText = formatHashrate(totalPower);
+            document.getElementById('totalHashrate').innerText = totalDailyGain.toFixed(2) + " RGN/gün";
         }
 
         window.openMysteryBox = function() {
-            if (userState.balances.RGN < 250) { alert("250 RGN lazımdır!"); return; }
-            userState.balances.RGN -= 250;
-            let prize = 100;
+            if (userState.balances.RGN < 50) { alert("Sandığı açmaq üçün 50 RGN lazımdır!"); return; }
+            userState.balances.RGN -= 50;
+            let prize = Math.floor(Math.random() * 80) + 20; // 20 - 100 RGN arası mükafat
             userState.balances.RGN += prize;
             updateTopUI();
             saveUserDataToFirebase();
