@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusCloud // Regnorcoin Mining Ecosystem (Balanced Economy)</title>
+    <title>NexusCloud // Regnorcoin Mining Ecosystem</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -667,7 +667,7 @@
         
         <div id="marketView" class="app-view active">
             <div class="section-header-bar">
-                <div class="section-title">100 BALANSLI MAYNER BAZARI ($1-dan başlayır, 90 gün ROI)</div>
+                <div class="section-title">100 BALANSLI MAYNER BAZARI ($1-dan başlayır)</div>
                 <div class="filters-wrapper">
                     <select class="dropdown-select" id="sortSelect" onchange="renderMarket()">
                         <option value="price-asc">Qiymət: Azdan çoxuna ($1+)</option>
@@ -690,7 +690,7 @@
             <div class="card-panel" style="background: linear-gradient(135deg, rgba(0,210,255,0.06), rgba(16,185,129,0.06)); border: 1px solid var(--neon-blue);">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
                     <div>
-                        <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-blue); margin-bottom: 4px;">// PASSİV QAZANC (90 Günlük ROI)</h3>
+                        <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-blue); margin-bottom: 4px;">// PASSİV QAZANC</h3>
                         <p style="font-size: 12px; color: var(--text-muted);">Yığılan mədən gəlirini balansa köçürün:</p>
                     </div>
                     <div style="display: flex; align-items: center; gap: 16px;">
@@ -823,17 +823,12 @@
         const prefixList = ["Nano", "Micro", "Quantum", "Plasma", "Aether", "Solar", "Lunar", "Astral", "Void", "Nova"];
         const suffixList = ["Shard", "Cluster", "Node", "Monolith", "Prism", "Crystal", "Core", "Spire", "Matrix", "Gem"];
 
-        // 100 balanslı mayner quruluşu: $1-dan (1 RGN) başlayır, 90 günlük dəqiq ROI təmin edir
         for (let i = 1; i <= 100; i++) {
-            // Eksponensial balanslı qiymət artımı (1 RGN-dən ~1500 RGN-ə qədər)
             let price = parseFloat((Math.pow(1.078, i - 1)).toFixed(2));
-            
-            // Səviyyə bölgüsü (Tier)
             let tier = i <= 25 ? 'L4' : i <= 55 ? 'L3' : i <= 80 ? 'L2' : i <= 95 ? 'L1' : 'Elite';
             
-            // 90 gün (3 ay) ərzində ana paranın geri çıxarılması düsturu: Gündəlik gəlir = Qiymət / 90
             let dailyEarnings = price / 90;
-            let earningPerSec = dailyEarnings / 86400; // Saniyəlik RGN qazancı
+            let earningPerSec = dailyEarnings / 86400;
 
             let hue1 = (i * 37) % 360;
             let color1 = `hsl(${hue1}, 90%, 55%)`;
@@ -1062,7 +1057,7 @@
 
             userState.balances.RGN -= upgradeCost;
             item.upgradeLevel = (item.upgradeLevel || 0) + 1;
-            item.earningPerSec *= 1.20; // 20% daha sürətli qazanc (ROI sürətlənir)
+            item.earningPerSec *= 1.20;
 
             updateTopUI();
             renderInventory();
@@ -1111,7 +1106,6 @@
 
             document.getElementById('referralLinkInput').value = window.location.origin + window.location.pathname + "?ref=" + userState.name;
 
-            // Passiv qazanc dövrü (Saniyəlik hesablama)
             setInterval(() => {
                 let totalEarningPerSec = 0;
                 userState.inventory.forEach(item => {
@@ -1156,7 +1150,7 @@
                         <div>
                             <div class="card-top-tags">
                                 <span class="tier-badge">${miner.tier}</span>
-                                <span style="font-size: 11px; color: var(--neon-green)">90 Gün ROI</span>
+                                <span style="font-size: 11px; color: var(--neon-green)">Aktiv</span>
                             </div>
                             <div class="miner-preview">
                                 <img src="${miner.image}">
@@ -1179,7 +1173,7 @@
                 if (existing) { existing.qty += 1; } else { userState.inventory.push({ ...miner, qty: 1 }); }
                 updateTopUI();
                 saveUserDataToFirebase();
-                alert("Uğurlu alış! 90 gün ərzində ana paranız qazanc olaraq geri qayıdacaq.");
+                alert("Uğurlu alış!");
             } else { alert("Balans çatmır!"); }
         }
 
@@ -1224,7 +1218,7 @@
         window.openMysteryBox = function() {
             if (userState.balances.RGN < 50) { alert("Sandığı açmaq üçün 50 RGN lazımdır!"); return; }
             userState.balances.RGN -= 50;
-            let prize = Math.floor(Math.random() * 80) + 20; // 20 - 100 RGN arası mükafat
+            let prize = Math.floor(Math.random() * 80) + 20;
             userState.balances.RGN += prize;
             updateTopUI();
             saveUserDataToFirebase();
