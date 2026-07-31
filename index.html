@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NexusCloud // Regnorcoin Mining Ecosystem</title>
-    <!-- Telegram WebApp SDK -->
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
@@ -17,6 +16,7 @@
             --neon-gold: #f59e0b;
             --neon-purple: #a855f7;
             --neon-red: #ef4444;
+            --neon-pink: #ec4899;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
@@ -39,7 +39,6 @@
             padding-bottom: 75px;
         }
 
-        /* Toast Bildirişləri */
         #toastContainer {
             position: fixed;
             top: 70px;
@@ -68,6 +67,7 @@
         .toast.success { border-color: var(--neon-green); color: var(--neon-green); }
         .toast.error { border-color: var(--neon-red); color: var(--neon-red); }
         .toast.gold { border-color: var(--neon-gold); color: var(--neon-gold); }
+        .toast.chat { border-color: var(--neon-blue); color: var(--neon-blue); }
 
         @keyframes slideIn {
             from { transform: translateX(100%); opacity: 0; }
@@ -75,17 +75,6 @@
         }
         @keyframes fadeOut {
             to { opacity: 0; transform: translateY(-10px); }
-        }
-
-        .skeleton {
-            background: linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.03) 75%);
-            background-size: 200% 100%;
-            animation: shimmer 1.5s infinite;
-            border-radius: 8px;
-        }
-        @keyframes shimmer {
-            0% { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
         }
 
         .top-hud {
@@ -118,6 +107,7 @@
             font-weight: 700;
             color: #fff;
             font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
         }
 
         .balance-badge {
@@ -276,6 +266,21 @@
             text-transform: uppercase;
         }
 
+        .badge-chat {
+            background: var(--neon-blue);
+            color: #000;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 12px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
         .menu-overlay {
             position: fixed;
             top: 0; left: 0; width: 100vw; height: 100vh;
@@ -314,6 +319,7 @@
             cursor: pointer;
             transition: 0.2s;
             flex: 1;
+            position: relative;
         }
 
         .tab-item svg {
@@ -329,6 +335,19 @@
 
         .tab-item.active, .tab-item:hover {
             color: var(--neon-blue);
+        }
+
+        .tab-item .chat-badge {
+            position: absolute;
+            top: -2px;
+            right: 50%;
+            transform: translateX(18px);
+            background: var(--neon-red);
+            color: #fff;
+            font-size: 9px;
+            padding: 1px 5px;
+            border-radius: 10px;
+            font-weight: 700;
         }
 
         .container {
@@ -371,16 +390,43 @@
             flex-wrap: wrap;
         }
 
-        .dropdown-select, .filter-input {
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
             background: var(--bg-card);
+            padding: 4px 12px 4px 4px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .filter-group label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            padding-left: 4px;
+        }
+
+        .dropdown-select, .filter-input {
+            background: var(--bg-darker);
             border: 1px solid rgba(255, 255, 255, 0.1);
             color: var(--text-main);
-            padding: 9px 14px;
-            border-radius: 8px;
-            font-size: 13px;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
             outline: none;
             cursor: pointer;
             transition: 0.2s;
+            font-family: 'JetBrains Mono', monospace;
+            min-width: 80px;
+        }
+
+        .dropdown-select:focus, .filter-input:focus {
+            border-color: var(--neon-blue);
+        }
+
+        .dropdown-select option {
+            background: var(--bg-darker);
         }
 
         .miners-grid {
@@ -484,6 +530,26 @@
             font-family: 'JetBrains Mono', monospace;
         }
 
+        .miner-specs .power-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .miner-specs .power-bar .bar {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .miner-specs .power-bar .bar .fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.5s;
+        }
+
         .btn-buy {
             width: 100%;
             background: rgba(245, 158, 11, 0.15);
@@ -532,6 +598,177 @@
             margin-bottom: 20px;
         }
 
+        /* ============================================
+           CHAT STİLLƏRİ
+           ============================================ */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            max-height: 70vh;
+            background: var(--bg-darker);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--neon-blue);
+            border-radius: 2px;
+        }
+
+        .chat-message {
+            display: flex;
+            gap: 10px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .chat-message.own {
+            flex-direction: row-reverse;
+        }
+
+        .chat-message .msg-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .chat-message .msg-bubble {
+            max-width: 75%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .chat-message.own .msg-bubble {
+            background: rgba(0, 210, 255, 0.12);
+            border-color: rgba(0, 210, 255, 0.2);
+        }
+
+        .chat-message .msg-name {
+            font-size: 11px;
+            color: var(--neon-blue);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 2px;
+        }
+
+        .chat-message .msg-time {
+            font-size: 9px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 2px;
+        }
+
+        .chat-message .msg-text {
+            color: var(--text-main);
+        }
+
+        .chat-message .msg-text .highlight {
+            color: var(--neon-gold);
+        }
+
+        .chat-input-area {
+            display: flex;
+            gap: 10px;
+            padding: 12px 16px;
+            background: var(--bg-card);
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            background: var(--bg-darker);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: #fff;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--neon-blue);
+        }
+
+        .chat-input-area .btn-send {
+            background: var(--neon-blue);
+            border: none;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .chat-input-area .btn-send:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .chat-online-count {
+            font-size: 11px;
+            color: var(--neon-green);
+            font-family: 'JetBrains Mono', monospace;
+            padding: 4px 12px;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 4px 12px;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .typing-indicator span {
+            animation: typingDot 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingDot {
+            0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+            30% { opacity: 1; transform: translateY(-4px); }
+        }
+
+        /* ============================================
+           PROFİL STİLLƏRİ
+           ============================================ */
         .profile-flex {
             display: flex;
             align-items: center;
@@ -551,6 +788,7 @@
             display: flex;
             gap: 10px;
             margin-top: 12px;
+            flex-wrap: wrap;
         }
 
         .avatar-option {
@@ -560,6 +798,11 @@
             cursor: pointer;
             border: 2px solid transparent;
             object-fit: cover;
+            transition: 0.2s;
+        }
+
+        .avatar-option:hover {
+            transform: scale(1.1);
         }
 
         .avatar-option.selected {
@@ -587,6 +830,10 @@
             color: #fff;
             font-size: 14px;
             outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--neon-blue);
         }
 
         .btn-action {
@@ -670,34 +917,88 @@
             font-size: 11px;
             text-transform: uppercase;
         }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .stat-badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-badge.high { background: rgba(16, 185, 129, 0.2); color: var(--neon-green); }
+        .stat-badge.medium { background: rgba(245, 158, 11, 0.2); color: var(--neon-gold); }
+        .stat-badge.low { background: rgba(239, 68, 68, 0.2); color: var(--neon-red); }
+
+        @media (max-width: 600px) {
+            .filters-wrapper {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .filter-group {
+                flex-wrap: wrap;
+            }
+            .chat-container {
+                height: 400px;
+            }
+            .top-hud {
+                padding: 8px 12px;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+            .hud-left {
+                flex-wrap: wrap;
+            }
+        }
     </style>
 </head>
 <body>
 
     <div id="toastContainer"></div>
 
+    <!-- ============ TOP HUD ============ -->
     <header class="top-hud">
         <div class="hud-left">
             <div class="brand-logo">RGN</div>
             <div class="balance-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"></circle><path d="M12 6v12M15 9.5H9.5a1.5 1.5 0 0 0 0 3h5a1.5 1.5 0 0 1 0 3H9"></path></svg>
-                <span id="topRegnorBalance">50.00</span> RGN
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 6v12M15 9.5H9.5a1.5 1.5 0 0 0 0 3h5a1.5 1.5 0 0 1 0 3H9"/>
+                </svg>
+                <span id="topRegnorBalance">0.00</span> RGN
             </div>
         </div>
         <div class="hud-right">
-            <!-- Admin Panel Düyməsi (Başlanğıcda gizlidir, yalnız adminə görünür) -->
-            <button id="topAdminBtn" class="btn-action" style="display: none; padding: 5px 10px; font-size: 11px; background: rgba(239, 68, 68, 0.15); border-color: var(--neon-red); color: var(--neon-red);" onclick="switchView('admin')">⚙️ Admin</button>
-            <button class="btn-action" style="padding: 5px 10px; font-size: 11px; background: rgba(168, 85, 247, 0.15); border-color: var(--neon-purple); color: var(--neon-purple);" onclick="watchAdReward()">📺 Reklam İzlə</button>
+            <button id="topAdminBtn" class="btn-action hidden" style="padding: 5px 10px; font-size: 11px; background: rgba(239, 68, 68, 0.15); border-color: var(--neon-red); color: var(--neon-red);" onclick="switchView('admin')">⚙️ Admin</button>
+            <button class="btn-action" style="padding: 5px 10px; font-size: 11px; background: rgba(168, 85, 247, 0.15); border-color: var(--neon-purple); color: var(--neon-purple);" onclick="watchAdReward()">📺 Reklam</button>
+            <button class="btn-action" style="padding: 5px 10px; font-size: 11px; background: rgba(236, 72, 153, 0.15); border-color: var(--neon-pink); color: var(--neon-pink);" onclick="switchView('chat')">💬 Chat</button>
             <div class="user-profile-btn" onclick="switchView('profile')">
-                <img id="navAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=SingleKing67" class="user-avatar-sm" alt="Avatar">
-                <span id="navUsername">SingleKing67</span>
+                <img id="navAvatar" src="" class="user-avatar-sm" alt="Avatar">
+                <span id="navUsername">Yüklənir...</span>
             </div>
             <button class="menu-dots-btn" onclick="toggleSidebar()">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="12" cy="12" r="1"/>
+                    <circle cx="12" cy="5" r="1"/>
+                    <circle cx="12" cy="19" r="1"/>
+                </svg>
             </button>
         </div>
     </header>
 
+    <!-- ============ SIDEBAR ============ -->
     <div class="menu-overlay" id="menuOverlay" onclick="toggleSidebar()"></div>
 
     <div class="sidebar" id="sidebar">
@@ -705,85 +1006,93 @@
             <button class="close-btn" onclick="toggleSidebar()">✕</button>
         </div>
         <div class="sidebar-menu-list">
-            <!-- Admin Menyusu (Yalnız adminlərə görünəcək) -->
-            <div class="menu-item" id="sidebarAdminItem" style="display: none; background: rgba(239, 68, 68, 0.08);" onclick="switchView('admin'); toggleSidebar();">
+            <div class="menu-item hidden" id="sidebarAdminItem" style="background: rgba(239, 68, 68, 0.08);" onclick="switchView('admin'); toggleSidebar();">
                 <div class="menu-item-left" style="color: var(--neon-red);">
                     <svg class="menu-icon" style="stroke: var(--neon-red);" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                    Admin İdarəetmə Paneli
+                    Admin İdarəetmə
                 </div>
                 <span class="badge-sale" style="background: var(--neon-red);">Admin</span>
+            </div>
+            <div class="menu-item" onclick="switchView('chat'); toggleSidebar();">
+                <div class="menu-item-left">
+                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    Canlı Chat
+                </div>
+                <span class="badge-chat" id="chatBadgeSidebar">● Canlı</span>
             </div>
             <div class="menu-item" onclick="switchView('market'); toggleSidebar();">
                 <div class="menu-item-left">
                     <svg class="menu-icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
                     Bazar (100 Mayner)
                 </div>
-                <span class="badge-sale">100 Model</span>
+                <span class="badge-sale">100</span>
             </div>
             <div class="menu-item" onclick="switchView('inventory'); toggleSidebar();">
                 <div class="menu-item-left">
-                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                     İnventar & Yüksəltmə
                 </div>
             </div>
             <div class="menu-item" onclick="switchView('p2p'); toggleSidebar();">
                 <div class="menu-item-left">
-                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline></svg>
-                    P2P İstifadəçi Bazarı
+                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/></svg>
+                    P2P Bazar
                 </div>
                 <span class="badge-sale" style="background: var(--neon-green);">P2P</span>
             </div>
             <div class="menu-item" onclick="switchView('boxes'); toggleSidebar();">
                 <div class="menu-item-left">
-                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M21 8V21H3V8"></path><path d="M1 3H23V8H1Z"></path><path d="M10 12H14"></path></svg>
+                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M21 8V21H3V8M1 3h22v5H1V3z"/></svg>
                     Mistik Sandıqlar
                 </div>
                 <span class="badge-sale" style="background: var(--neon-purple);">Loot</span>
             </div>
             <div class="menu-item" onclick="switchView('referral'); toggleSidebar();">
                 <div class="menu-item-left">
-                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="20" y1="8" x2="20" y2="14"></line><line x1="23" y1="11" x2="17" y2="11"></line></svg>
-                    Referal (10% Qazanc)
+                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    Referal (10%)
                 </div>
                 <span class="badge-sale" style="background: var(--neon-gold);">Bonus</span>
             </div>
             <div class="menu-item" onclick="switchView('leaderboard'); toggleSidebar();">
                 <div class="menu-item-left">
                     <svg class="menu-icon" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
-                    Liderlər Lövhəsi
+                    Liderlər
                 </div>
             </div>
             <div class="menu-item" onclick="switchView('wallet'); toggleSidebar();">
                 <div class="menu-item-left">
                     <svg class="menu-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                    Cüzdan & Kripto
+                    Cüzdan
                 </div>
             </div>
             <div class="menu-item" onclick="switchView('profile'); toggleSidebar();">
                 <div class="menu-item-left">
-                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    Profil & Ayarlar
+                    <svg class="menu-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    Profil
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- ============ BOTTOM TAB ============ -->
     <nav class="bottom-tab-bar">
         <button class="tab-item active" id="tab-market" onclick="switchView('market')">
             <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
             Bazar
         </button>
         <button class="tab-item" id="tab-inventory" onclick="switchView('inventory')">
-            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
             İnventar
+        </button>
+        <button class="tab-item" id="tab-chat" onclick="switchView('chat')">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Chat
+            <span class="chat-badge" id="chatBadgeTab">0</span>
         </button>
         <button class="tab-item" id="tab-p2p" onclick="switchView('p2p')">
             <svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4"/></svg>
             P2P
-        </button>
-        <button class="tab-item" id="tab-boxes" onclick="switchView('boxes')">
-            <svg viewBox="0 0 24 24"><path d="M21 8V21H3V8M1 3h22v5H1V3z"/></svg>
-            Sandıq
         </button>
         <button class="tab-item" id="tab-wallet" onclick="switchView('wallet')">
             <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
@@ -791,175 +1100,237 @@
         </button>
     </nav>
 
+    <!-- ============ CONTAINER ============ -->
     <div class="container">
         
-        <!-- ADMIN PANEL SCREEN -->
+        <!-- ADMIN VIEW -->
         <div id="adminView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title" style="color: var(--neon-red);">⚙️ ADMİN İDARƏETMƏ PANELİ</div>
+                <div class="section-title" style="color: var(--neon-red);">⚙️ ADMİN PANELİ</div>
             </div>
             <div class="card-panel" style="border-color: var(--neon-red);">
-                <h3 style="font-family: 'JetBrains Mono'; font-size: 15px; color: var(--neon-red); margin-bottom: 12px;">Sistem Parametrləri & Nəzarət</h3>
-                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">
-                    Bu panel yalnız səlahiyyətli administratorlar üçün nəzərdə tutulmuşdur.
-                </p>
+                <h3 style="font-family: 'JetBrains Mono'; font-size: 15px; color: var(--neon-red); margin-bottom: 12px;">Sistem Parametrləri</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Bu panel yalnız administratorlar üçündür.</p>
                 <div class="form-group">
-                    <label>Bütün İstifadəçilərə Elan Göndər / Bildiriş</label>
-                    <input type="text" id="adminBroadcastInput" class="form-input" placeholder="Məs: Sistemdə texniki işlər aparılır...">
+                    <label>Bütün istifadəçilərə elan göndər</label>
+                    <input type="text" id="adminBroadcastInput" class="form-input" placeholder="Məs: Sistem yenilənir...">
                 </div>
-                <button class="btn-action" style="border-color: var(--neon-red); color: var(--neon-red);" onclick="adminBroadcast()">Bildiriş Göndər</button>
+                <button class="btn-action" style="border-color: var(--neon-red); color: var(--neon-red);" onclick="adminBroadcast()">📢 Göndər</button>
             </div>
         </div>
 
+        <!-- MARKET VIEW -->
         <div id="marketView" class="app-view active">
             <div class="section-header-bar">
-                <div class="section-title">MAYNER BAZARI ($1-dan başlayır)</div>
+                <div class="section-title">🪙 MAYNER BAZARI</div>
                 <div class="filters-wrapper">
-                    <select class="dropdown-select" id="sortSelect" onchange="renderMarket()">
-                        <option value="price-asc">Qiymət: Azdan çoxuna</option>
-                        <option value="price-desc">Qiymət: Çoxdan aza</option>
-                    </select>
-                    <input type="text" id="searchInput" class="filter-input" placeholder="Ada görə axtar..." onkeyup="renderMarket()">
+                    <div class="filter-group">
+                        <label>🔍</label>
+                        <input type="text" id="searchInput" class="filter-input" placeholder="Axtar..." onkeyup="renderMarket()" style="min-width:120px;">
+                    </div>
+                    <div class="filter-group">
+                        <label>📊</label>
+                        <select class="dropdown-select" id="sortSelect" onchange="renderMarket()">
+                            <option value="price-asc">Qiymət (Az→Çox)</option>
+                            <option value="price-desc">Qiymət (Çox→Az)</option>
+                            <option value="power-desc">Güc (Çox→Az)</option>
+                            <option value="power-asc">Güc (Az→Çox)</option>
+                            <option value="tier">Tier (L4→Elite)</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>🏷️</label>
+                        <select class="dropdown-select" id="tierFilter" onchange="renderMarket()">
+                            <option value="all">Bütün Tierlər</option>
+                            <option value="L4">L4</option>
+                            <option value="L3">L3</option>
+                            <option value="L2">L2</option>
+                            <option value="L1">L1</option>
+                            <option value="Elite">Elite</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>💰</label>
+                        <input type="number" id="minPriceFilter" class="filter-input" placeholder="Min RGN" onchange="renderMarket()" style="width:80px;" min="0">
+                        <input type="number" id="maxPriceFilter" class="filter-input" placeholder="Max RGN" onchange="renderMarket()" style="width:80px;" min="0">
+                    </div>
                 </div>
             </div>
             <div class="miners-grid" id="minersMarketGrid"></div>
         </div>
 
+        <!-- INVENTORY VIEW -->
         <div id="inventoryView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title">ŞƏXSİ İNVENTAR & YÜKSƏLTMƏ</div>
+                <div class="section-title">📦 İNVENTAR & YÜKSƏLTMƏ</div>
                 <div style="font-family: 'JetBrains Mono'; font-size: 13px; color: var(--neon-blue);">
-                    Aktiv Gəlir: <b id="totalHashrate">0.00 RGN/gün</b>
+                    ⚡ Gəlir: <b id="totalHashrate">0.00 RGN/gün</b>
                 </div>
             </div>
 
             <div class="card-panel" style="background: linear-gradient(135deg, rgba(0,210,255,0.06), rgba(16,185,129,0.06)); border: 1px solid var(--neon-blue);">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
                     <div>
-                        <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-blue); margin-bottom: 4px;">// PASSİV QAZANC</h3>
-                        <p style="font-size: 12px; color: var(--text-muted);">Yığılan mədən gəlirini balansa köçürün:</p>
+                        <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-blue); margin-bottom: 4px;">⛏️ PASSİV QAZANC</h3>
+                        <p style="font-size: 12px; color: var(--text-muted);">Yığılan gəliri balansa köçürün:</p>
                     </div>
-                    <div style="display: flex; align-items: center; gap: 16px;">
+                    <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
                         <div style="font-family: 'JetBrains Mono'; font-size: 20px; font-weight: 700; color: var(--neon-gold);" id="unclaimedRgnDisplay">0.0000 RGN</div>
-                        <button class="btn-action" style="background: rgba(16, 185, 129, 0.15); border-color: var(--neon-green); color: var(--neon-green);" onclick="claimMiningRewards()">Balansa Köçir 📥</button>
+                        <button class="btn-action" style="background: rgba(16, 185, 129, 0.15); border-color: var(--neon-green); color: var(--neon-green);" onclick="claimMiningRewards()">📥 Köçür</button>
                     </div>
                 </div>
             </div>
             <div class="miners-grid" id="inventoryGrid"></div>
         </div>
 
+        <!-- CHAT VIEW -->
+        <div id="chatView" class="app-view">
+            <div class="section-header-bar">
+                <div class="section-title">💬 CANLI CHAT</div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <span class="chat-online-count" id="onlineCount">🟢 0 online</span>
+                    <button class="btn-action" style="padding: 5px 12px; font-size: 11px; background: rgba(239,68,68,0.1); border-color: var(--neon-red); color: var(--neon-red);" onclick="clearChatHistory()">🗑️ Təmizlə</button>
+                </div>
+            </div>
+            <div class="card-panel" style="padding: 0; overflow: hidden;">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="loading-spinner">Chat yüklənir...</div>
+                    </div>
+                    <div class="typing-indicator hidden" id="typingIndicator">
+                        <span>Kimsə</span> <span>yazır</span> <span>...</span>
+                    </div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chatInput" placeholder="Mesajınızı yazın..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+                        <button class="btn-send" onclick="sendChatMessage()">➤ Göndər</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- P2P VIEW -->
         <div id="p2pView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title">P2P İSTİFADƏÇİ BAZARI</div>
+                <div class="section-title">🔄 P2P İSTİFADƏÇİ BAZARI</div>
             </div>
             <div class="card-panel">
-                <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-green); margin-bottom: 12px;">// Öz Maynerini Satışa Çıxar</h3>
+                <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-green); margin-bottom: 12px;">📤 Maynerini Satışa Çıxar</h3>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
                     <select class="dropdown-select" id="p2pSellSelect" style="flex: 2;"></select>
-                    <input type="number" id="p2pSellPrice" class="form-input" placeholder="Qiymət (RGN)" style="flex: 1;">
-                    <button class="btn-action" onclick="createP2PListing()">Elan Yerləşdir</button>
+                    <input type="number" id="p2pSellPrice" class="form-input" placeholder="Qiymət (RGN)" style="flex: 1;" min="0.01" step="0.01">
+                    <button class="btn-action" onclick="createP2PListing()">📢 Elan Yerləşdir</button>
                 </div>
             </div>
             <div class="miners-grid" id="p2pMarketGrid"></div>
         </div>
 
+        <!-- BOXES VIEW -->
         <div id="boxesView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title">MİSTİK SANDIQLAR</div>
+                <div class="section-title">🎁 MİSTİK SANDIQLAR</div>
             </div>
             <div class="card-panel" style="text-align: center; max-width: 600px; margin: 0 auto;">
                 <div style="font-size: 64px; margin-bottom: 16px;">🎁</div>
                 <h3 style="font-family: 'JetBrains Mono'; font-size: 18px; color: #fff; margin-bottom: 8px;">Regnor Mystery Box</h3>
-                <button class="btn-action" style="background: rgba(168, 85, 247, 0.15); border-color: var(--neon-purple); color: var(--neon-purple); width: 100%; font-size: 15px; padding: 14px;" onclick="openMysteryBox()">Sandığı Aç (50 RGN)</button>
+                <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 16px;">20-100 RGN arası mükafat qazanma şansı!</p>
+                <button class="btn-action" style="background: rgba(168, 85, 247, 0.15); border-color: var(--neon-purple); color: var(--neon-purple); width: 100%; font-size: 15px; padding: 14px;" onclick="openMysteryBox()">🎲 Sandığı Aç (50 RGN)</button>
                 <div id="boxResult" style="margin-top: 20px; font-family: 'JetBrains Mono'; font-size: 14px; min-height: 50px; padding: 10px; border-radius: 8px;"></div>
             </div>
         </div>
 
+        <!-- REFERRAL VIEW -->
         <div id="referralView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title">REFERAL SİSTEMİ (10%)</div>
+                <div class="section-title">🔗 REFERAL SİSTEMİ (10%)</div>
             </div>
             <div class="card-panel" style="max-width: 600px; margin: 0 auto; text-align: center;">
-                <h3 style="font-family: 'JetBrains Mono'; font-size: 16px; color: var(--neon-gold); margin-bottom: 12px;">Dostlarını Dəvət Et, RGN Qazan!</h3>
+                <h3 style="font-family: 'JetBrains Mono'; font-size: 16px; color: var(--neon-gold); margin-bottom: 12px;">👥 Dostlarını Dəvət Et!</h3>
                 <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 20px;">
-                    Sənin referal linkinlə qoşulanların qazancından **10% komissiya** birbaşa balansına gələcək.
+                    Dostlarının qazancından <b style="color:var(--neon-gold);">10% komissiya</b> qazan!
                 </p>
                 <div class="form-group">
                     <label>Şəxsi Referal Linkin:</label>
                     <input type="text" id="referralLinkInput" class="form-input" readonly style="text-align: center; font-family: 'JetBrains Mono';">
                 </div>
-                <button class="btn-action" onclick="copyReferralLink()">Linkin Kopyala 📋</button>
+                <button class="btn-action" onclick="copyReferralLink()">📋 Linki Kopyala</button>
             </div>
         </div>
 
+        <!-- LEADERBOARD VIEW -->
         <div id="leaderboardView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title">LİDERLƏR LÖVHƏSİ</div>
+                <div class="section-title">🏆 LİDERLƏR LÖVHƏSİ</div>
             </div>
             <div class="card-panel">
                 <table class="leaderboard-table">
                     <thead>
-                        <tr>
-                            <th>Yer</th>
-                            <th>İstifadəçi</th>
-                            <th>Balans (RGN)</th>
-                        </tr>
+                        <tr><th>Yer</th><th>İstifadəçi</th><th>Balans (RGN)</th></tr>
                     </thead>
                     <tbody id="leaderboardBody">
-                        <tr><td colspan="3"><div class="skeleton" style="height: 20px; width: 100%;"></div></td></tr>
+                        <tr><td colspan="3"><div class="loading-spinner">Yüklənir...</div></td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
 
+        <!-- WALLET VIEW -->
         <div id="walletView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title">CÜZDAN</div>
+                <div class="section-title">💳 CÜZDAN</div>
             </div>
             <div class="wallet-grid" id="walletCardsContainer"></div>
         </div>
 
+        <!-- PROFILE VIEW -->
         <div id="profileView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title">ŞƏXSİ PROFİL</div>
+                <div class="section-title">👤 ŞƏXSİ PROFİL</div>
             </div>
             <div class="card-panel">
                 <div class="profile-flex">
                     <img id="profileAvatarLg" src="" class="profile-avatar-lg" alt="Avatar">
                     <div>
-                        <h2 id="profileNameDisplay" style="margin-bottom: 4px;">SingleKing67</h2>
+                        <h2 id="profileNameDisplay" style="margin-bottom: 4px;">Yüklənir...</h2>
                         <p style="font-family: 'JetBrains Mono'; font-size: 12px; color: var(--neon-gold);">Rank: <span id="userRankBadge">Mayner</span></p>
+                        <p style="font-family: 'JetBrains Mono'; font-size: 11px; color: var(--text-muted);">ID: <span id="userIdDisplay">-</span></p>
                     </div>
                 </div>
             </div>
             <div class="card-panel">
-                <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-blue); margin-bottom: 16px;">// PROFİLİ TƏNZİMLƏ</h3>
+                <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-blue); margin-bottom: 16px;">⚙️ PROFİLİ TƏNZİMLƏ</h3>
                 <div class="form-group">
                     <label>İstifadəçi Adı</label>
-                    <input type="text" id="usernameInput" class="form-input" value="SingleKing67">
+                    <input type="text" id="usernameInput" class="form-input" placeholder="İstifadəçi adı">
                 </div>
                 <div class="form-group">
                     <label>Avatar Seçimi</label>
                     <div class="avatar-selection" id="avatarSelector"></div>
                 </div>
-                <button class="btn-action" onclick="saveProfile()">Yadda Saxla</button>
+                <button class="btn-action" onclick="saveProfile()">💾 Yadda Saxla</button>
             </div>
         </div>
 
     </div>
 
+    <!-- ============================================================
+    JAVASCRIPT
+    ============================================================ -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-        import { getFirestore, doc, setDoc, getDoc, collection, getDocs, addDoc, deleteDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+        import { 
+            getFirestore, doc, setDoc, getDoc, collection, getDocs, 
+            addDoc, deleteDoc, query, orderBy, limit, onSnapshot, 
+            serverTimestamp, where, updateDoc, increment 
+        } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         const firebaseConfig = {
-          apiKey: "AIzaSyArfgU34XyZH7TrRNJN-ApKl1MNwU31Sfs",
-          authDomain: "rgncoin-69d0c.firebaseapp.com",
-          projectId: "rgncoin-69d0c",
-          storageBucket: "rgncoin-69d0c.firebasestorage.app",
-          messagingSenderId: "206046770381",
-          appId: "1:206046770381:web:bcf3aa46196cc6c00ea584",
-          measurementId: "G-FXRC15WSQX"
+            apiKey: "AIzaSyArfgU34XyZH7TrRNJN-ApKl1MNwU31Sfs",
+            authDomain: "rgncoin-69d0c.firebaseapp.com",
+            projectId: "rgncoin-69d0c",
+            storageBucket: "rgncoin-69d0c.firebasestorage.app",
+            messagingSenderId: "206046770381",
+            appId: "1:206046770381:web:bcf3aa46196cc6c00ea584",
+            measurementId: "G-FXRC15WSQX"
         };
 
         const app = initializeApp(firebaseConfig);
@@ -969,6 +1340,32 @@
         if (tg) {
             tg.ready();
             tg.expand();
+        }
+
+        // =============================================
+        // TƏHLÜKƏSİZLİK FUNKSİYALARI
+        // =============================================
+
+        function getSecureUserId() {
+            const user = tg?.initDataUnsafe?.user;
+            if (user?.id) {
+                return String(user.id);
+            }
+            let storedId = localStorage.getItem('rgn_user_id');
+            if (storedId) return storedId;
+            const newId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8);
+            localStorage.setItem('rgn_user_id', newId);
+            return newId;
+        }
+
+        function sanitizeInput(input) {
+            if (typeof input !== 'string') return '';
+            return input.replace(/<[^>]*>/g, '').trim().slice(0, 500);
+        }
+
+        function sanitizeNumber(input) {
+            const num = parseFloat(input);
+            return isNaN(num) || num < 0 ? 0 : Math.round(num * 100) / 100;
         }
 
         function triggerHaptic(style = 'medium') {
@@ -986,35 +1383,37 @@
             setTimeout(() => toast.remove(), 3000);
         }
 
+        // =============================================
+        // İSTİFADƏÇİ MƏLUMATLARI
+        // =============================================
+
         const tgUser = tg?.initDataUnsafe?.user;
-        let currentUserId = tgUser ? String(tgUser.id) : "SingleKing67";
-        let currentUsername = tgUser ? (tgUser.username || tgUser.first_name || "Mayner") : "SingleKing67";
+        let currentUserId = getSecureUserId();
+        let currentUsername = tgUser ? (tgUser.username || tgUser.first_name || "Mayner") : "Mayner_" + currentUserId.slice(-6);
         let defaultAvatar = `https://api.dicebear.com/7.x/bottts/svg?seed=${currentUsername}`;
 
-        // --- ADMIN YOXLANIŞI ---
-        const ADMIN_IDS = [8591374417];
+        let userState = {
+            name: currentUsername,
+            avatar: defaultAvatar,
+            balances: { RGN: 50.00, USDT: 0.00, BTC: 0.00 },
+            inventory: [],
+            unclaimedRgn: 0.00,
+            referredBy: null,
+            lastUpdated: new Date()
+        };
 
-        function checkAdminAccess() {
-            let userId = tgUser ? tgUser.id : localStorage.getItem('telegram_id');
-            // Əgər ilk dəfə test edirsinizsə və birbaşa özünüzü test etmək istəyirsinizsə localStorage-ə yazdıra bilərsiniz:
-            // localStorage.setItem('telegram_id', '8591374417');
+        const avatarsList = [
+            defaultAvatar,
+            "https://api.dicebear.com/7.x/bottts/svg?seed=CryptoKing",
+            "https://api.dicebear.com/7.x/bottts/svg?seed=NexusNode",
+            "https://api.dicebear.com/7.x/bottts/svg?seed=QuantumMiner",
+            "https://api.dicebear.com/7.x/bottts/svg?seed=RegnorLord",
+            "https://api.dicebear.com/7.x/bottts/svg?seed=CyberMiner"
+        ];
 
-            if (userId && ADMIN_IDS.includes(Number(userId))) {
-                document.getElementById('topAdminBtn').style.display = 'inline-flex';
-                document.getElementById('sidebarAdminItem').style.display = 'flex';
-            }
-        }
-
-        window.adminBroadcast = function() {
-            let text = document.getElementById('adminBroadcastInput').value.trim();
-            if(!text) {
-                showToast("Mesaj boş ola bilməz!", "error");
-                return;
-            }
-            showToast("Admin elanı göndərildi: " + text, "success");
-            document.getElementById('adminBroadcastInput').value = "";
-        }
-        // -----------------------
+        // =============================================
+        // MAYNER BAZASI
+        // =============================================
 
         const minersDatabase = [];
         const prefixList = ["Nano", "Micro", "Quantum", "Plasma", "Aether", "Solar", "Lunar", "Astral", "Void", "Nova"];
@@ -1025,6 +1424,7 @@
             let tier = i <= 25 ? 'L4' : i <= 55 ? 'L3' : i <= 80 ? 'L2' : i <= 95 ? 'L1' : 'Elite';
             let dailyEarnings = price / 90;
             let earningPerSec = dailyEarnings / 86400;
+            let power = Math.round((i / 100) * 100);
 
             let hue1 = (i * 37) % 360;
             let color1 = `hsl(${hue1}, 90%, 55%)`;
@@ -1038,49 +1438,15 @@
                 tier: tier,
                 price: price,
                 earningPerSec: earningPerSec,
+                power: power,
                 upgradeLevel: 0,
                 image: 'data:image/svg+xml;utf8,' + encodeURIComponent(svgString)
             });
         }
 
-        let userState = {
-            name: currentUsername,
-            avatar: defaultAvatar,
-            balances: { RGN: 50.00, USDT: 0.00, BTC: 0.00 },
-            inventory: [],
-            unclaimedRgn: 0.00,
-            referredBy: null
-        };
-
-        const avatarsList = [
-            defaultAvatar,
-            "https://api.dicebear.com/7.x/bottts/svg?seed=CryptoKing",
-            "https://api.dicebear.com/7.x/bottts/svg?seed=NexusNode"
-        ];
-
-        function checkReferral() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const ref = urlParams.get('ref');
-            if (ref && ref !== currentUserId) {
-                userState.referredBy = ref;
-            }
-        }
-
-        async function rewardReferrer(amount) {
-            if (!userState.referredBy) return;
-            try {
-                const refDocRef = doc(db, "istifadeciler", userState.referredBy);
-                const refSnap = await getDoc(refDocRef);
-                if (refSnap.exists()) {
-                    let refData = refSnap.data();
-                    let commission = amount * 0.10;
-                    refData.balances.RGN += commission;
-                    await setDoc(refDocRef, refData);
-                }
-            } catch (e) {
-                console.error("Referal xətası:", e);
-            }
-        }
+        // =============================================
+        // FIREBASE ƏMƏLİYYATLARI
+        // =============================================
 
         async function saveUserDataToFirebase() {
             try {
@@ -1095,7 +1461,7 @@
                     lastUpdated: new Date()
                 });
             } catch (e) {
-                console.error("Firebase xətası:", e);
+                console.error("Firebase yazma xətası:", e);
             }
         }
 
@@ -1111,57 +1477,461 @@
                     userState.unclaimedRgn = data.unclaimedRgn || 0.00;
                     userState.avatar = data.avatar || userState.avatar;
                     userState.referredBy = data.referredBy || null;
+                    return true;
                 } else {
                     await saveUserDataToFirebase();
+                    return false;
                 }
             } catch (e) {
-                console.error("Firebase yüklənmə xətası:", e);
+                console.error("Firebase yükləmə xətası:", e);
+                return false;
             }
         }
 
-        async function renderLeaderboard() {
-            const tbody = document.getElementById('leaderboardBody');
-            tbody.innerHTML = `
-                <tr><td colspan="3"><div class="skeleton" style="height: 25px; width: 100%;"></div></td></tr>
-                <tr><td colspan="3"><div class="skeleton" style="height: 25px; width: 100%;"></div></td></tr>
-                <tr><td colspan="3"><div class="skeleton" style="height: 25px; width: 100%;"></div></td></tr>
-            `;
+        async function isUserAdmin(userId) {
             try {
-                const q = query(collection(db, "istifadeciler"), orderBy("balances.RGN", "desc"), limit(10));
-                const querySnapshot = await getDocs(q);
-                tbody.innerHTML = '';
-                let rank = 1;
-                querySnapshot.forEach((docSnap) => {
-                    let data = docSnap.data();
-                    let rgn = data.balances && data.balances.RGN ? data.balances.RGN.toFixed(2) : "0.00";
-                    tbody.innerHTML += `
-                        <tr>
-                            <td><b>#${rank++}</b></td>
-                            <td style="color: var(--neon-blue);">${data.name}</td>
-                            <td style="color: var(--neon-gold);">${rgn} RGN</td>
-                        </tr>
-                    `;
-                });
-            } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--neon-red);">Məlumat çəkilə bilmədi.</td></tr>`;
+                const adminDoc = await getDoc(doc(db, "adminlar", String(userId)));
+                return adminDoc.exists() && adminDoc.data().isAdmin === true;
+            } catch {
+                return false;
             }
         }
+
+        async function rewardReferrer(amount) {
+            if (!userState.referredBy || userState.referredBy === currentUserId) return;
+            try {
+                const refDocRef = doc(db, "istifadeciler", userState.referredBy);
+                const refSnap = await getDoc(refDocRef);
+                if (refSnap.exists()) {
+                    let refData = refSnap.data();
+                    let commission = amount * 0.10;
+                    refData.balances.RGN = (refData.balances.RGN || 0) + commission;
+                    await setDoc(refDocRef, refData);
+                }
+            } catch (e) {
+                console.error("Referal xətası:", e);
+            }
+        }
+
+        function checkReferral() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const ref = urlParams.get('ref');
+            if (ref && ref !== currentUserId && !ref.startsWith('user_')) {
+                userState.referredBy = ref;
+                saveUserDataToFirebase();
+            }
+        }
+
+        // =============================================
+        // ADMIN FUNKSİYALARI
+        // =============================================
+
+        async function checkAndShowAdminMenu() {
+            const isAdmin = await isUserAdmin(currentUserId);
+            if (isAdmin) {
+                document.getElementById('topAdminBtn').classList.remove('hidden');
+                document.getElementById('sidebarAdminItem').classList.remove('hidden');
+            }
+        }
+
+        window.adminBroadcast = async function() {
+            let text = document.getElementById('adminBroadcastInput').value;
+            text = sanitizeInput(text);
+            if (!text) { showToast("Mesaj boş ola bilməz!", "error"); return; }
+            
+            const isAdmin = await isUserAdmin(currentUserId);
+            if (!isAdmin) { showToast("İcazəniz yoxdur!", "error"); return; }
+
+            try {
+                await addDoc(collection(db, "elanlar"), {
+                    message: text,
+                    sender: userState.name,
+                    senderId: currentUserId,
+                    timestamp: new Date()
+                });
+                showToast("Elan göndərildi!", "success");
+                document.getElementById('adminBroadcastInput').value = "";
+            } catch (e) {
+                showToast("Xəta baş verdi.", "error");
+            }
+        }
+
+        // =============================================
+        // CHAT FUNKSİYALARI
+        // =============================================
+
+        let chatUnreadCount = 0;
+        let isChatScrolledToBottom = true;
+
+        window.sendChatMessage = async function() {
+            const input = document.getElementById('chatInput');
+            const message = sanitizeInput(input.value);
+            if (!message) return;
+
+            triggerHaptic('light');
+            input.value = '';
+
+            try {
+                await addDoc(collection(db, "chat_messages"), {
+                    userId: currentUserId,
+                    userName: userState.name,
+                    userAvatar: userState.avatar,
+                    message: message,
+                    timestamp: serverTimestamp()
+                });
+            } catch (e) {
+                console.error("Chat göndərmə xətası:", e);
+                showToast("Mesaj göndərilə bilmədi.", "error");
+            }
+        };
+
+        function renderChatMessage(data, docId) {
+            const isOwn = data.userId === currentUserId;
+            const time = data.timestamp?.toDate?.() || new Date();
+            const timeStr = time.toLocaleTimeString('az', { hour: '2-digit', minute: '2-digit' });
+            
+            return `
+                <div class="chat-message ${isOwn ? 'own' : ''}" data-id="${docId}">
+                    <img src="${data.userAvatar || defaultAvatar}" class="msg-avatar" alt="${data.userName}">
+                    <div class="msg-bubble">
+                        <div class="msg-name">${data.userName} ${isOwn ? '(sən)' : ''}</div>
+                        <div class="msg-text">${data.message}</div>
+                        <div class="msg-time">${timeStr}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function setupChatRealtime() {
+            const messagesContainer = document.getElementById('chatMessages');
+            
+            // Son 100 mesajı gətir
+            const q = query(collection(db, "chat_messages"), orderBy("timestamp", "desc"), limit(100));
+            
+            onSnapshot(q, (snapshot) => {
+                const changes = snapshot.docChanges();
+                let newMessages = [];
+                let shouldScroll = false;
+
+                changes.forEach(change => {
+                    if (change.type === 'added') {
+                        const data = change.doc.data();
+                        const html = renderChatMessage(data, change.doc.id);
+                        newMessages.push(html);
+                        if (data.userId !== currentUserId) {
+                            chatUnreadCount++;
+                            updateChatBadge();
+                        }
+                        shouldScroll = true;
+                    }
+                });
+
+                if (newMessages.length > 0) {
+                    // Mesajları əlavə et (ən son yuxarıda)
+                    const currentHtml = messagesContainer.innerHTML;
+                    if (currentHtml.includes('loading-spinner')) {
+                        messagesContainer.innerHTML = newMessages.reverse().join('');
+                    } else {
+                        // Yeni mesajları aşağı əlavə et
+                        const existingMessages = messagesContainer.querySelectorAll('.chat-message');
+                        const existingIds = new Set();
+                        existingMessages.forEach(el => {
+                            const id = el.dataset.id;
+                            if (id) existingIds.add(id);
+                        });
+                        
+                        // Sadəcə əlavə et
+                        newMessages.reverse().forEach(html => {
+                            const temp = document.createElement('div');
+                            temp.innerHTML = html;
+                            const el = temp.firstElementChild;
+                            if (el && !existingIds.has(el.dataset.id)) {
+                                messagesContainer.appendChild(el);
+                            }
+                        });
+                    }
+                    
+                    // Scroll et
+                    if (shouldScroll) {
+                        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    }
+                }
+
+                // Yükləmə spinnerini sil
+                const spinner = messagesContainer.querySelector('.loading-spinner');
+                if (spinner) spinner.remove();
+            }, (error) => {
+                console.error("Chat realtime xətası:", error);
+                messagesContainer.innerHTML = `<p style="color:var(--neon-red);text-align:center;padding:20px;">Chat yüklənə bilmədi.</p>`;
+            });
+
+            // Online istifadəçilər (sadə hesablama)
+            onSnapshot(collection(db, "chat_messages"), (snapshot) => {
+                const uniqueUsers = new Set();
+                snapshot.docs.forEach(doc => {
+                    const data = doc.data();
+                    if (data.userId) uniqueUsers.add(data.userId);
+                });
+                document.getElementById('onlineCount').textContent = `🟢 ${uniqueUsers.size} online`;
+            });
+        }
+
+        function updateChatBadge() {
+            const badge = document.getElementById('chatBadgeTab');
+            if (chatUnreadCount > 0) {
+                badge.textContent = chatUnreadCount;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        window.clearChatHistory = async function() {
+            if (!confirm("Bütün chat tarixçəsini təmizləmək istədiyinizə əminsiniz?")) return;
+            
+            const isAdmin = await isUserAdmin(currentUserId);
+            if (!isAdmin) {
+                showToast("Bu əməliyyat üçün admin icazəsi tələb olunur!", "error");
+                return;
+            }
+
+            try {
+                const snapshot = await getDocs(collection(db, "chat_messages"));
+                const batch = [];
+                snapshot.forEach(doc => {
+                    batch.push(deleteDoc(doc.ref));
+                });
+                await Promise.all(batch);
+                showToast("Chat tarixçəsi təmizləndi!", "success");
+                document.getElementById('chatMessages').innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:40px;">Chat boşdur.</p>`;
+            } catch (e) {
+                showToast("Xəta baş verdi.", "error");
+            }
+        };
+
+        // =============================================
+        // MARKET FUNKSİYALARI (Filtrlərlə)
+        // =============================================
+
+        window.renderMarket = function() {
+            const grid = document.getElementById('minersMarketGrid');
+            const searchTerm = document.getElementById('searchInput')?.value?.toLowerCase() || '';
+            const sortBy = document.getElementById('sortSelect')?.value || 'price-asc';
+            const tierFilter = document.getElementById('tierFilter')?.value || 'all';
+            const minPrice = parseFloat(document.getElementById('minPriceFilter')?.value) || 0;
+            const maxPrice = parseFloat(document.getElementById('maxPriceFilter')?.value) || Infinity;
+
+            let filtered = minersDatabase.filter(m => {
+                const matchesSearch = m.name.toLowerCase().includes(searchTerm) || m.tier.toLowerCase().includes(searchTerm);
+                const matchesTier = tierFilter === 'all' || m.tier === tierFilter;
+                const matchesPrice = m.price >= minPrice && m.price <= maxPrice;
+                return matchesSearch && matchesTier && matchesPrice;
+            });
+
+            // Sıralama
+            switch(sortBy) {
+                case 'price-asc': filtered.sort((a, b) => a.price - b.price); break;
+                case 'price-desc': filtered.sort((a, b) => b.price - a.price); break;
+                case 'power-desc': filtered.sort((a, b) => b.power - a.power); break;
+                case 'power-asc': filtered.sort((a, b) => a.power - b.power); break;
+                case 'tier': filtered.sort((a, b) => {
+                    const tierOrder = { 'L4': 0, 'L3': 1, 'L2': 2, 'L1': 3, 'Elite': 4 };
+                    return (tierOrder[a.tier] || 0) - (tierOrder[b.tier] || 0);
+                }); break;
+                default: filtered.sort((a, b) => a.price - b.price);
+            }
+
+            grid.innerHTML = '';
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:40px;">🔍 Heç bir mayner tapılmadı.</p>`;
+                return;
+            }
+
+            filtered.forEach(miner => {
+                let dailyProfit = (miner.earningPerSec * 86400).toFixed(2);
+                let powerLevel = miner.power;
+                let powerClass = powerLevel >= 70 ? 'high' : powerLevel >= 40 ? 'medium' : 'low';
+                
+                grid.innerHTML += `
+                    <div class="miner-card">
+                        <div>
+                            <div class="card-top-tags">
+                                <span class="tier-badge">${miner.tier}</span>
+                                <span class="stat-badge ${powerClass}">⚡ ${powerLevel}%</span>
+                            </div>
+                            <div class="miner-preview">
+                                <img src="${miner.image}" alt="${miner.name}" loading="lazy">
+                                <div class="price-tag-top">${miner.price.toFixed(2)} RGN</div>
+                            </div>
+                            <div class="miner-name">${miner.name}</div>
+                            <div class="miner-specs">
+                                <div class="power-bar">
+                                    <span>⚡ Güc</span>
+                                    <div class="bar"><div class="fill" style="width:${powerLevel}%;background:${powerLevel >= 70 ? 'var(--neon-green)' : powerLevel >= 40 ? 'var(--neon-gold)' : 'var(--neon-red)'}"></div></div>
+                                    <span>${powerLevel}%</span>
+                                </div>
+                                <span>📈 Gəlir: <b>+${dailyProfit} RGN/gün</b></span>
+                            </div>
+                        </div>
+                        <button class="btn-buy" onclick="buyMiner('${miner.id}')">Al (${miner.price.toFixed(2)} RGN)</button>
+                    </div>
+                `;
+            });
+        };
+
+        window.buyMiner = function(minerId) {
+            triggerHaptic('heavy');
+            let miner = minersDatabase.find(m => m.id === minerId);
+            if (!miner) return;
+            
+            if (userState.balances.RGN >= miner.price) {
+                userState.balances.RGN -= miner.price;
+                let existing = userState.inventory.find(i => i.id === minerId);
+                if (existing) { 
+                    existing.qty += 1; 
+                } else { 
+                    userState.inventory.push({ ...miner, qty: 1 }); 
+                }
+                updateTopUI();
+                saveUserDataToFirebase();
+                showToast(`✅ ${miner.name} alındı!`, "success");
+            } else { 
+                showToast(`❌ Balans çatmır! ${miner.price.toFixed(2)} RGN lazımdır.`, "error"); 
+            }
+        };
+
+        // =============================================
+        // İNVENTAR FUNKSİYALARI
+        // =============================================
+
+        window.renderInventory = function() {
+            const grid = document.getElementById('inventoryGrid');
+            const p2pSelect = document.getElementById('p2pSellSelect');
+            let totalDailyGain = 0;
+            
+            grid.innerHTML = '';
+            p2pSelect.innerHTML = '<option value="">Mayner seçin...</option>';
+
+            if (userState.inventory.length === 0) {
+                grid.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:40px;">📭 İnventar boşdur. Bazardan mayner alın!</p>`;
+                document.getElementById('totalHashrate').innerText = "0.00 RGN/gün";
+                return;
+            }
+
+            userState.inventory.forEach(item => {
+                let itemDailyGain = (item.earningPerSec * 86400) * item.qty;
+                totalDailyGain += itemDailyGain;
+                let upgradeCost = Math.round(item.price * 0.4);
+                let isUpgraded = (item.upgradeLevel || 0) > 0;
+                let powerLevel = item.power || 50;
+                let powerClass = powerLevel >= 70 ? 'high' : powerLevel >= 40 ? 'medium' : 'low';
+
+                p2pSelect.innerHTML += `<option value="${item.id}">${item.name} (${item.tier}) x${item.qty}</option>`;
+
+                grid.innerHTML += `
+                    <div class="miner-card ${isUpgraded ? 'upgraded' : ''}">
+                        <div>
+                            <div class="card-top-tags">
+                                <span class="tier-badge">${item.tier}</span>
+                                <span style="color: var(--neon-green)">×${item.qty}</span>
+                                <span class="stat-badge ${powerClass}">⚡ ${powerLevel}%</span>
+                            </div>
+                            <div class="miner-preview">
+                                <img src="${item.image}" alt="${item.name}" loading="lazy">
+                                <div class="price-tag-top">${item.price.toFixed(2)} RGN</div>
+                            </div>
+                            <div class="miner-name">${item.name}</div>
+                            <div class="miner-specs">
+                                <span>📈 Gəlir: <b>+${itemDailyGain.toFixed(2)} RGN/gün</b></span>
+                                <span>📊 Səviyyə: <b>Lvl ${item.upgradeLevel || 0}</b></span>
+                            </div>
+                        </div>
+                        <button class="btn-upgrade" onclick="upgradeMiner('${item.id}')">⬆ Yüksəlt (${upgradeCost} RGN)</button>
+                    </div>
+                `;
+            });
+            document.getElementById('totalHashrate').innerText = totalDailyGain.toFixed(2) + " RGN/gün";
+            document.getElementById('unclaimedRgnDisplay').innerText = userState.unclaimedRgn.toFixed(4) + " RGN";
+        };
+
+        window.upgradeMiner = function(minerId) {
+            triggerHaptic('medium');
+            let item = userState.inventory.find(i => i.id === minerId);
+            if (!item) return;
+            
+            let upgradeCost = Math.round(item.price * 0.4);
+            if (userState.balances.RGN < upgradeCost) {
+                showToast(`❌ ${upgradeCost} RGN lazımdır!`, "error");
+                return;
+            }
+
+            userState.balances.RGN -= upgradeCost;
+            item.upgradeLevel = (item.upgradeLevel || 0) + 1;
+            item.earningPerSec *= 1.20;
+            item.power = Math.min(100, (item.power || 50) + 5);
+
+            updateTopUI();
+            renderInventory();
+            saveUserDataToFirebase();
+            showToast(`⬆ Səviyyə ${item.upgradeLevel}! (+20% qazanc)`, "gold");
+        };
+
+        window.claimMiningRewards = function() {
+            triggerHaptic('success');
+            if (userState.unclaimedRgn <= 0.0001) {
+                showToast("📭 Toplanacaq gəlir yoxdur!", "error");
+                return;
+            }
+            let claimed = userState.unclaimedRgn;
+            userState.balances.RGN += claimed;
+            rewardReferrer(claimed);
+            userState.unclaimedRgn = 0;
+            updateTopUI();
+            document.getElementById('unclaimedRgnDisplay').innerText = "0.0000 RGN";
+            saveUserDataToFirebase();
+            showToast(`📥 ${claimed.toFixed(4)} RGN toplandı!`, "gold");
+        };
+
+        window.watchAdReward = function() {
+            triggerHaptic('medium');
+            showToast("📺 Reklam yüklənir...", "gold");
+            
+            setTimeout(async () => {
+                let reward = 0.001 + (Math.random() * 0.002);
+                reward = Math.round(reward * 1000) / 1000;
+                userState.balances.RGN += reward;
+                await rewardReferrer(reward);
+                updateTopUI();
+                saveUserDataToFirebase();
+                showToast(`📺 +${reward.toFixed(3)} RGN qazandınız!`, "success");
+            }, 2000);
+        };
+
+        // =============================================
+        // P2P FUNKSİYALARI
+        // =============================================
 
         window.createP2PListing = async function() {
             triggerHaptic('medium');
+            
             let select = document.getElementById('p2pSellSelect');
             let priceInput = document.getElementById('p2pSellPrice');
             let minerId = select.value;
-            let price = parseFloat(priceInput.value);
+            let price = sanitizeNumber(priceInput.value);
 
-            if (!minerId || isNaN(price) || price <= 0) {
-                showToast("Zəhmət olmasa düzgün qiymət daxil edin.", "error");
+            if (!minerId || price <= 0) {
+                showToast("Mayner seçin və qiymət daxil edin!", "error");
                 return;
             }
 
             let item = userState.inventory.find(i => i.id === minerId);
             if (!item || item.qty <= 0) {
                 showToast("Bu mayner inventarınızda yoxdur.", "error");
+                return;
+            }
+
+            if (price < item.price * 0.5) {
+                showToast(`Minimum qiymət ${(item.price * 0.5).toFixed(2)} RGN!`, "error");
                 return;
             }
 
@@ -1179,149 +1949,323 @@
                     tier: item.tier,
                     price: price,
                     earningPerSec: item.earningPerSec,
+                    power: item.power || 50,
                     image: item.image,
                     createdAt: new Date()
                 });
-                showToast("Elan P2P bazarına əlavə olundu!", "success");
+                showToast("📢 Elan yerləşdirildi!", "success");
                 renderInventory();
                 renderP2PMarket();
                 saveUserDataToFirebase();
             } catch (e) {
                 showToast("Xəta baş verdi.", "error");
             }
-        }
+        };
 
         window.renderP2PMarket = async function() {
             const grid = document.getElementById('p2pMarketGrid');
-            grid.innerHTML = `<p style="color:var(--text-muted);">Yüklənir...</p>`;
+            grid.innerHTML = `<div class="loading-spinner">Yüklənir...</div>`;
+            
             try {
                 const querySnapshot = await getDocs(collection(db, "p2p_listings"));
                 grid.innerHTML = '';
+                
                 if (querySnapshot.empty) {
-                    grid.innerHTML = `<p style="color:var(--text-muted);">Aktiv P2P elanı yoxdur.</p>`;
+                    grid.innerHTML = `<p style="color:var(--text-muted);text-align:center;padding:40px;">📭 Aktiv P2P elanı yoxdur.</p>`;
                     return;
                 }
+                
                 querySnapshot.forEach((docSnap) => {
                     let listing = docSnap.data();
                     let docId = docSnap.id;
                     let dailyReturn = (listing.earningPerSec * 86400).toFixed(2);
+                    const isOwn = listing.sellerId === currentUserId;
+                    let powerLevel = listing.power || 50;
+                    let powerClass = powerLevel >= 70 ? 'high' : powerLevel >= 40 ? 'medium' : 'low';
+                    
                     grid.innerHTML += `
-                        <div class="miner-card">
+                        <div class="miner-card" style="${isOwn ? 'border-color: var(--neon-blue);' : ''}">
                             <div>
                                 <div class="card-top-tags">
                                     <span class="tier-badge">${listing.tier}</span>
-                                    <span style="font-size: 11px; color: var(--neon-gold);">Satıcı: ${listing.seller}</span>
+                                    <span class="stat-badge ${powerClass}">⚡ ${powerLevel}%</span>
+                                    <span style="font-size: 11px; color: ${isOwn ? 'var(--neon-blue)' : 'var(--neon-gold)'};">${isOwn ? '⭐ Sizin' : listing.seller}</span>
                                 </div>
                                 <div class="miner-preview">
-                                    <img src="${listing.image}" alt="${listing.name}">
-                                    <div class="price-tag-top">${listing.price} RGN</div>
+                                    <img src="${listing.image}" alt="${listing.name}" loading="lazy">
+                                    <div class="price-tag-top">${listing.price.toFixed(2)} RGN</div>
                                 </div>
                                 <div class="miner-name">${listing.name}</div>
                                 <div class="miner-specs"><span>📈 Gəlir: <b>+${dailyReturn} RGN/gün</b></span></div>
                             </div>
-                            <button class="btn-buy" onclick="buyP2PMiningItem('${docId}', ${listing.price}, '${listing.minerId}', '${listing.name}', '${listing.tier}', ${listing.earningPerSec}, '${listing.image}', '${listing.sellerId}')">Al</button>
+                            ${!isOwn ? `<button class="btn-buy" onclick="buyP2PMiningItem('${docId}', ${listing.price}, '${listing.minerId}', '${listing.name}', '${listing.tier}', ${listing.earningPerSec}, '${listing.image}', '${listing.sellerId}')">Al (${listing.price.toFixed(2)} RGN)</button>` :
+                            `<button class="btn-upgrade" style="background:rgba(239,68,68,0.15);border-color:var(--neon-red);color:var(--neon-red);" onclick="deleteP2PListing('${docId}')">❌ Ləğv Et</button>`}
                         </div>
                     `;
                 });
             } catch (e) {
-                grid.innerHTML = `<p style="color:var(--neon-red);">Xəta baş verdi.</p>`;
+                grid.innerHTML = `<p style="color:var(--neon-red);text-align:center;padding:40px;">Xəta baş verdi.</p>`;
             }
-        }
+        };
+
+        window.deleteP2PListing = async function(docId) {
+            triggerHaptic('heavy');
+            if (!confirm("Elanı ləğv etmək istəyirsiniz?")) return;
+            try {
+                await deleteDoc(doc(db, "p2p_listings", docId));
+                showToast("Elan ləğv edildi!", "success");
+                renderP2PMarket();
+            } catch (e) {
+                showToast("Xəta baş verdi.", "error");
+            }
+        };
 
         window.buyP2PMiningItem = async function(docId, price, minerId, name, tier, earningPerSec, image, sellerId) {
             triggerHaptic('heavy');
+            
             if (sellerId === currentUserId) {
                 showToast("Öz elanınızı ala bilməzsiniz!", "error");
                 return;
             }
-            if (userState.balances.RGN < price) {
-                showToast("Balansınızda kifayət qədər RGN yoxdur!", "error");
-                return;
-            }
 
-            userState.balances.RGN -= price;
-            let existing = userState.inventory.find(i => i.id === minerId);
-            if (existing) { existing.qty += 1; }
-            else { userState.inventory.push({ id: minerId, name, tier, price, earningPerSec, upgradeLevel: 0, image, qty: 1 }); }
+            try {
+                const listingDoc = await getDoc(doc(db, "p2p_listings", docId));
+                if (!listingDoc.exists()) {
+                    showToast("Elan mövcud deyil!", "error");
+                    renderP2PMarket();
+                    return;
+                }
+                
+                const listingData = listingDoc.data();
+                const actualPrice = listingData.price;
+                
+                if (Math.abs(price - actualPrice) > 0.001) {
+                    showToast("Qiymət dəyişib!", "error");
+                    renderP2PMarket();
+                    return;
+                }
+                
+                if (userState.balances.RGN < actualPrice) {
+                    showToast("Balans çatmır!", "error");
+                    return;
+                }
 
-            await deleteDoc(doc(db, "p2p_listings", docId));
-            updateTopUI();
-            renderInventory();
-            renderP2PMarket();
-            saveUserDataToFirebase();
-            showToast("Mayner uğurla alındı!", "success");
-        }
+                userState.balances.RGN -= actualPrice;
+                let existing = userState.inventory.find(i => i.id === minerId);
+                if (existing) { 
+                    existing.qty += 1; 
+                } else { 
+                    userState.inventory.push({ 
+                        id: minerId, name, tier, price: actualPrice, 
+                        earningPerSec, upgradeLevel: 0, image, qty: 1,
+                        power: listingData.power || 50
+                    }); 
+                }
 
-        window.upgradeMiner = function(minerId) {
-            triggerHaptic('medium');
-            let item = userState.inventory.find(i => i.id === minerId);
-            if (!item) return;
-            let upgradeCost = Math.round(item.price * 0.4);
-
-            if (userState.balances.RGN < upgradeCost) {
-                showToast(`Balansınız çatmır! Lazımdır: ${upgradeCost} RGN`, "error");
-                return;
-            }
-
-            userState.balances.RGN -= upgradeCost;
-            item.upgradeLevel = (item.upgradeLevel || 0) + 1;
-            item.earningPerSec *= 1.20;
-
-            updateTopUI();
-            renderInventory();
-            saveUserDataToFirebase();
-            showToast("Mayner səviyyəsi artırıldı (+20% qazanc)!", "gold");
-        }
-
-        window.watchAdReward = function() {
-            triggerHaptic('medium');
-            showToast("Reklam yüklənir...", "gold");
-            
-            setTimeout(() => {
-                let reward = 0.001; 
-                userState.balances.RGN += reward;
-                rewardReferrer(reward);
+                await deleteDoc(doc(db, "p2p_listings", docId));
+                
+                // Satıcıya pul köçür
+                try {
+                    const sellerRef = doc(db, "istifadeciler", sellerId);
+                    const sellerSnap = await getDoc(sellerRef);
+                    if (sellerSnap.exists()) {
+                        let data = sellerSnap.data();
+                        data.balances.RGN = (data.balances.RGN || 0) + actualPrice;
+                        await setDoc(sellerRef, data);
+                    }
+                } catch (e) {
+                    console.error("Satıcı balans xətası:", e);
+                }
+                
                 updateTopUI();
+                renderInventory();
+                renderP2PMarket();
                 saveUserDataToFirebase();
-                showToast(`Reklam uğurla izlənildi: +${reward} RGN!`, "success");
-            }, 2000);
-        }
-
-        window.claimMiningRewards = function() {
-            triggerHaptic('success');
-            if (userState.unclaimedRgn <= 0) {
-                showToast("Toplanacaq gəlir yoxdur!", "error");
-                return;
+                showToast(`✅ ${name} alındı!`, "success");
+                
+            } catch (e) {
+                console.error("P2P alış xətası:", e);
+                showToast("Xəta baş verdi.", "error");
             }
-            let claimed = userState.unclaimedRgn;
-            userState.balances.RGN += claimed;
-            rewardReferrer(claimed);
-            userState.unclaimedRgn = 0;
+        };
+
+        // =============================================
+        // DİGƏR FUNKSİYALAR
+        // =============================================
+
+        window.openMysteryBox = function() {
+            triggerHaptic('heavy');
+            if (userState.balances.RGN < 50) { 
+                showToast("50 RGN lazımdır!", "error"); 
+                return; 
+            }
+            userState.balances.RGN -= 50;
+            let prize = Math.floor(Math.random() * 80) + 20;
+            userState.balances.RGN += prize;
             updateTopUI();
-            document.getElementById('unclaimedRgnDisplay').innerText = "0.0000 RGN";
             saveUserDataToFirebase();
-            showToast(`Uğurla toplandı: +${claimed.toFixed(2)} RGN`, "gold");
-        }
+            document.getElementById('boxResult').innerHTML = `🎉 Sandıq açıldı! <b style="color:var(--neon-gold);">+${prize} RGN</b> qazandınız!`;
+            showToast(`🎁 +${prize} RGN!`, "gold");
+        };
 
         window.copyReferralLink = function() {
             triggerHaptic('light');
             let linkInput = document.getElementById('referralLinkInput');
             linkInput.select();
-            navigator.clipboard.writeText(linkInput.value);
-            showToast("Referal link kopyalandı!", "success");
+            try {
+                navigator.clipboard.writeText(linkInput.value);
+                showToast("📋 Link kopyalandı!", "success");
+            } catch {
+                document.execCommand('copy');
+                showToast("📋 Link kopyalandı!", "success");
+            }
+        };
+
+        window.selectAvatar = function(url) { 
+            triggerHaptic('light');
+            userState.avatar = url; 
+            renderAvatarSelector(); 
+            document.querySelectorAll('.avatar-option').forEach(el => {
+                el.classList.toggle('selected', el.src === url);
+            });
+        };
+
+        window.saveProfile = function() {
+            triggerHaptic('medium');
+            let newName = document.getElementById('usernameInput').value.trim();
+            if (newName && newName.length >= 2) { 
+                userState.name = sanitizeInput(newName);
+                updateTopUI();
+                renderProfileData();
+                saveUserDataToFirebase();
+                showToast("✅ Profil yeniləndi!", "success"); 
+            } else {
+                showToast("Ad ən az 2 simvol olmalıdır!", "error");
+            }
+        };
+
+        // =============================================
+        // RENDER FUNKSİYALARI
+        // =============================================
+
+        window.renderLeaderboard = async function() {
+            const tbody = document.getElementById('leaderboardBody');
+            tbody.innerHTML = `<tr><td colspan="3"><div class="loading-spinner">Yüklənir...</div></td></tr>`;
+            
+            try {
+                const q = query(collection(db, "istifadeciler"), orderBy("balances.RGN", "desc"), limit(10));
+                const querySnapshot = await getDocs(q);
+                tbody.innerHTML = '';
+                let rank = 1;
+                querySnapshot.forEach((docSnap) => {
+                    let data = docSnap.data();
+                    let rgn = data.balances?.RGN?.toFixed(2) || "0.00";
+                    let isCurrent = data.id === currentUserId;
+                    tbody.innerHTML += `
+                        <tr style="${isCurrent ? 'background: rgba(0,210,255,0.05);' : ''}">
+                            <td><b>#${rank++}</b> ${isCurrent ? '👑' : ''}</td>
+                            <td style="color: ${isCurrent ? 'var(--neon-blue)' : 'var(--text-main)'};">${data.name}</td>
+                            <td style="color: var(--neon-gold);">${rgn} RGN</td>
+                        </tr>
+                    `;
+                });
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--neon-red);padding:20px;">Xəta baş verdi.</td></tr>`;
+            }
+        };
+
+        window.renderWallet = function() {
+            const container = document.getElementById('walletCardsContainer');
+            const tokens = [
+                { name: 'Regnorcoin', symbol: 'RGN', balance: userState.balances.RGN },
+                { name: 'Tether USD', symbol: 'USDT', balance: userState.balances.USDT },
+                { name: 'Bitcoin', symbol: 'BTC', balance: userState.balances.BTC }
+            ];
+            container.innerHTML = tokens.map(token => `
+                <div class="crypto-wallet-card">
+                    <div>
+                        <div class="crypto-card-top">
+                            <span class="crypto-name">${token.name}</span>
+                            <span class="crypto-symbol">${token.symbol}</span>
+                        </div>
+                        <div class="crypto-balance">${token.balance.toFixed(2)} ${token.symbol}</div>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        function renderProfileData() {
+            document.getElementById('profileNameDisplay').innerText = userState.name;
+            document.getElementById('profileAvatarLg').src = userState.avatar;
+            document.getElementById('usernameInput').value = userState.name;
+            document.getElementById('userIdDisplay').innerText = currentUserId;
+            
+            const balance = userState.balances.RGN;
+            let rank = 'Mayner';
+            if (balance >= 10000) rank = '👑 Regnor Lord';
+            else if (balance >= 5000) rank = '💎 Elite Miner';
+            else if (balance >= 1000) rank = '⭐ Pro Miner';
+            else if (balance >= 100) rank = '🔷 Senior Miner';
+            document.getElementById('userRankBadge').innerText = rank;
         }
 
-        async function initApp() {
-            checkReferral();
-            checkAdminAccess();
-            await loadUserDataFromFirebase();
-            renderMarket();
-            renderProfileData();
-            renderAvatarSelector();
-            updateTopUI();
+        function renderAvatarSelector() {
+            const container = document.getElementById('avatarSelector');
+            container.innerHTML = '';
+            avatarsList.forEach(url => {
+                container.innerHTML += `<img src="${url}" class="avatar-option ${userState.avatar === url ? 'selected' : ''}" alt="Avatar" onclick="selectAvatar('${url}')">`;
+            });
+        }
 
-            document.getElementById('referralLinkInput').value = window.location.origin + window.location.pathname + "?ref=" + currentUserId;
+        function updateTopUI() {
+            document.getElementById('topRegnorBalance').innerText = userState.balances.RGN.toFixed(2);
+            document.getElementById('navUsername').innerText = userState.name;
+            document.getElementById('navAvatar').src = userState.avatar;
+        }
 
+        // =============================================
+        // NAVİQASİYA
+        // =============================================
+
+        window.toggleSidebar = function() {
+            triggerHaptic('light');
+            document.getElementById('sidebar').classList.toggle('active');
+            document.getElementById('menuOverlay').classList.toggle('active');
+        };
+
+        window.switchView = function(viewId) {
+            triggerHaptic('light');
+            document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
+            const targetView = document.getElementById(viewId + 'View');
+            if (targetView) targetView.classList.add('active');
+            
+            document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
+            let activeTab = document.getElementById('tab-' + viewId);
+            if (activeTab) activeTab.classList.add('active');
+
+            // Chat-a girəndə bildirişləri sıfırla
+            if (viewId === 'chat') {
+                chatUnreadCount = 0;
+                updateChatBadge();
+                const messages = document.getElementById('chatMessages');
+                if (messages) messages.scrollTop = messages.scrollHeight;
+            }
+
+            switch(viewId) {
+                case 'inventory': renderInventory(); break;
+                case 'p2p': renderP2PMarket(); break;
+                case 'leaderboard': renderLeaderboard(); break;
+                case 'wallet': renderWallet(); break;
+                case 'profile': renderProfileData(); break;
+                case 'market': renderMarket(); break;
+            }
+        };
+
+        // =============================================
+        // PASSİV GƏLİR
+        // =============================================
+
+        function startPassiveIncome() {
             setInterval(() => {
                 let totalEarningPerSec = 0;
                 userState.inventory.forEach(item => {
@@ -1332,182 +2276,46 @@
                     document.getElementById('unclaimedRgnDisplay').innerText = userState.unclaimedRgn.toFixed(4) + " RGN";
                 }
             }, 1000);
-
-            setInterval(() => { saveUserDataToFirebase(); }, 30000);
         }
 
-        window.toggleSidebar = function() {
-            triggerHaptic('light');
-            document.getElementById('sidebar').classList.toggle('active');
-            document.getElementById('menuOverlay').classList.toggle('active');
+        function startAutoSave() {
+            setInterval(() => saveUserDataToFirebase(), 30000);
         }
 
-        window.switchView = function(viewId) {
-            triggerHaptic('light');
-            document.querySelectorAll('.app-view').forEach(el => el.classList.remove('active'));
-            document.getElementById(viewId + 'View').classList.add('active');
+        // =============================================
+        // TƏTBİQİ İŞƏ SAL
+        // =============================================
+
+        async function initApp() {
+            showToast("🚀 Sistem yüklənir...", "gold");
             
-            document.querySelectorAll('.tab-item').forEach(el => el.classList.remove('active'));
-            let activeTab = document.getElementById('tab-' + viewId);
-            if (activeTab) activeTab.classList.add('active');
-
-            if(viewId === 'inventory') renderInventory();
-            if(viewId === 'p2p') renderP2PMarket();
-            if(viewId === 'leaderboard') renderLeaderboard();
-            if(viewId === 'wallet') renderWallet();
-        }
-
-        function updateTopUI() {
-            document.getElementById('topRegnorBalance').innerText = userState.balances.RGN.toFixed(2);
-            document.getElementById('navUsername').innerText = userState.name;
-            document.getElementById('navAvatar').src = userState.avatar;
-        }
-
-        window.renderMarket = function() {
-            const grid = document.getElementById('minersMarketGrid');
-            grid.innerHTML = '';
-            minersDatabase.forEach(miner => {
-                let dailyProfit = (miner.earningPerSec * 86400).toFixed(2);
-                grid.innerHTML += `
-                    <div class="miner-card">
-                        <div>
-                            <div class="card-top-tags">
-                                <span class="tier-badge">${miner.tier}</span>
-                                <span style="font-size: 11px; color: var(--neon-green)">Aktiv</span>
-                            </div>
-                            <div class="miner-preview">
-                                <img src="${miner.image}">
-                                <div class="price-tag-top">${miner.price.toFixed(2)} RGN</div>
-                            </div>
-                            <div class="miner-name">${miner.name}</div>
-                            <div class="miner-specs"><span>📈 Gəlir: <b>+${dailyProfit} RGN/gün</b></span></div>
-                        </div>
-                        <button class="btn-buy" onclick="buyMiner('${miner.id}')">Al ($${miner.price})</button>
-                    </div>
-                `;
-            });
-        }
-
-        window.buyMiner = function(minerId) {
-            triggerHaptic('heavy');
-            let miner = minersDatabase.find(m => m.id === minerId);
-            if (userState.balances.RGN >= miner.price) {
-                userState.balances.RGN -= miner.price;
-                let existing = userState.inventory.find(i => i.id === minerId);
-                if (existing) { existing.qty += 1; } else { userState.inventory.push({ ...miner, qty: 1 }); }
-                updateTopUI();
-                saveUserDataToFirebase();
-                showToast("Mayner uğurla alındı!", "success");
-            } else { 
-                showToast("Balansınız çatmır!", "error"); 
-            }
-        }
-
-        window.renderInventory = function() {
-            const grid = document.getElementById('inventoryGrid');
-            const p2pSelect = document.getElementById('p2pSellSelect');
-            let totalDailyGain = 0;
-            grid.innerHTML = '';
-            p2pSelect.innerHTML = '';
-
-            if (userState.inventory.length === 0) {
-                grid.innerHTML = `<p style="color:var(--text-muted);">İnventarınız boşdur.</p>`;
-                document.getElementById('totalHashrate').innerText = "0.00 RGN/gün";
-                return;
-            }
-
-            userState.inventory.forEach(item => {
-                let itemDailyGain = (item.earningPerSec * 86400) * item.qty;
-                totalDailyGain += itemDailyGain;
-                let upgradeCost = Math.round(item.price * 0.4);
-                let isUpgraded = (item.upgradeLevel || 0) > 0;
-
-                p2pSelect.innerHTML += `<option value="${item.id}">${item.name} (${item.tier})</option>`;
-
-                grid.innerHTML += `
-                    <div class="miner-card ${isUpgraded ? 'upgraded' : ''}">
-                        <div>
-                            <div class="card-top-tags">
-                                <span class="tier-badge">${item.tier}</span>
-                                <span style="color: var(--neon-green)">Say: x${item.qty}</span>
-                            </div>
-                            <div class="miner-preview">
-                                <img src="${item.image}">
-                                <div class="price-tag-top">${item.price.toFixed(2)} RGN</div>
-                            </div>
-                            <div class="miner-name">${item.name}</div>
-                            <div class="miner-specs">
-                                <span>📈 Gəlir: <b>+${itemDailyGain.toFixed(2)} RGN/gün</b></span>
-                                <span>Səviyyə: <b>Lvl ${item.upgradeLevel || 0}</b></span>
-                            </div>
-                        </div>
-                        <button class="btn-upgrade" onclick="upgradeMiner('${item.id}')">Yüksəlt (${upgradeCost} RGN)</button>
-                    </div>
-                `;
-            });
-            document.getElementById('totalHashrate').innerText = totalDailyGain.toFixed(2) + " RGN/gün";
-        }
-
-        window.openMysteryBox = function() {
-            triggerHaptic('heavy');
-            if (userState.balances.RGN < 50) { 
-                showToast("Sandığı açmaq üçün 50 RGN lazımdır!", "error"); 
-                return; 
-            }
-            userState.balances.RGN -= 50;
-            let prize = Math.floor(Math.random() * 80) + 20;
-            userState.balances.RGN += prize;
+            checkReferral();
+            await loadUserDataFromFirebase();
+            await checkAndShowAdminMenu();
+            
+            renderMarket();
+            renderProfileData();
+            renderAvatarSelector();
+            renderWallet();
             updateTopUI();
-            saveUserDataToFirebase();
-            document.getElementById('boxResult').innerHTML = `Sandıq açıldı! <b style="color:var(--neon-gold);">+${prize} RGN</b> qazandınız.`;
-            showToast(`Sandıqdan +${prize} RGN çıxdı!`, "gold");
-        }
 
-        window.renderWallet = function() {
-            const container = document.getElementById('walletCardsContainer');
-            container.innerHTML = `
-                <div class="crypto-wallet-card">
-                    <div>
-                        <div class="crypto-card-top"><span class="crypto-name">Regnorcoin</span><span class="crypto-symbol">RGN</span></div>
-                        <div class="crypto-balance">${userState.balances.RGN.toFixed(2)} RGN</div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderProfileData() {
-            document.getElementById('profileNameDisplay').innerText = userState.name;
-            document.getElementById('profileAvatarLg').src = userState.avatar;
-            document.getElementById('usernameInput').value = userState.name;
-        }
-
-        function renderAvatarSelector() {
-            const container = document.getElementById('avatarSelector');
-            container.innerHTML = '';
-            avatarsList.forEach(url => {
-                container.innerHTML += `<img src="${url}" class="avatar-option ${userState.avatar === url ? 'selected' : ''}" onclick="selectAvatar('${url}')">`;
-            });
-        }
-
-        window.selectAvatar = function(url) { 
-            triggerHaptic('light');
-            userState.avatar = url; 
-            renderAvatarSelector(); 
-        }
-
-        window.saveProfile = function() {
-            triggerHaptic('medium');
-            let newName = document.getElementById('usernameInput').value.trim();
-            if (newName) { 
-                userState.name = newName; 
-                updateTopUI(); 
-                saveUserDataToFirebase(); 
-                showToast("Profil uğurla yeniləndi!", "success"); 
+            const linkInput = document.getElementById('referralLinkInput');
+            if (linkInput) {
+                linkInput.value = window.location.origin + window.location.pathname + "?ref=" + currentUserId;
             }
+
+            // Chat realtime
+            setupChatRealtime();
+
+            // Passiv gəlir
+            startPassiveIncome();
+            startAutoSave();
+
+            renderLeaderboard();
+            showToast("✅ Sistem hazırdır!", "success");
         }
 
         window.onload = initApp;
     </script>
 </body>
-</html>
-
+    </html>
