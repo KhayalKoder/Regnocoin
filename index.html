@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NexusCloud // Regnorcoin Mining Ecosystem</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -819,6 +821,21 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
+        // Telegram WebApp obyektini başladırıq
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.ready();
+            tg.expand();
+        }
+
+        // Telegram-dan istifadəçi məlumatlarını əldə edirik (əgər Telegram daxilindədirsə)
+        const tgUser = tg?.initDataUnsafe?.user;
+        
+        // Əgər Telegram-da açılıbsa unikal ID-ni, əks halda yerli test üçün default adı götürürük
+        let currentUserId = tgUser ? String(tgUser.id) : "SingleKing67";
+        let currentUsername = tgUser ? (tgUser.username || tgUser.first_name || "Mayner") : "SingleKing67";
+        let defaultAvatar = `https://api.dicebear.com/7.x/bottts/svg?seed=${currentUsername}`;
+
         const minersDatabase = [];
         const prefixList = ["Nano", "Micro", "Quantum", "Plasma", "Aether", "Solar", "Lunar", "Astral", "Void", "Nova"];
         const suffixList = ["Shard", "Cluster", "Node", "Monolith", "Prism", "Crystal", "Core", "Spire", "Matrix", "Gem"];
@@ -848,8 +865,8 @@
         }
 
         let userState = {
-            name: "SingleKing67",
-            avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=SingleKing67",
+            name: currentUsername,
+            avatar: defaultAvatar,
             balances: { RGN: 50.00, USDT: 0.00, BTC: 0.00 },
             inventory: [],
             unclaimedRgn: 0.00,
@@ -857,7 +874,7 @@
         };
 
         const avatarsList = [
-            "https://api.dicebear.com/7.x/bottts/svg?seed=SingleKing67",
+            defaultAvatar,
             "https://api.dicebear.com/7.x/bottts/svg?seed=CryptoKing",
             "https://api.dicebear.com/7.x/bottts/svg?seed=NexusNode"
         ];
@@ -865,7 +882,7 @@
         function checkReferral() {
             const urlParams = new URLSearchParams(window.location.search);
             const ref = urlParams.get('ref');
-            if (ref && ref !== userState.name) {
+            if (ref && ref !== currentUserId) {
                 userState.referredBy = ref;
             }
         }
@@ -888,7 +905,8 @@
 
         async function saveUserDataToFirebase() {
             try {
-                await setDoc(doc(db, "istifadeciler", userState.name), {
+                await setDoc(doc(db, "istifadeciler", currentUserId), {
+                    id: currentUserId,
                     name: userState.name,
                     avatar: userState.avatar,
                     balances: userState.balances,
@@ -904,15 +922,19 @@
 
         async function loadUserDataFromFirebase() {
             try {
-                const docRef = doc(db, "istifadeciler", userState.name);
+                const docRef = doc(db, "istifadeciler", currentUserId);
                 const docSnap = await getDoc(docRef);
                 if (docSnap.exists()) {
                     let data = docSnap.data();
+                    userState.name = data.name || userState.name;
                     userState.balances = data.balances || userState.balances;
                     userState.inventory = data.inventory || [];
                     userState.unclaimedRgn = data.unclaimedRgn || 0.00;
                     userState.avatar = data.avatar || userState.avatar;
                     userState.referredBy = data.referredBy || null;
+                } else {
+                    // İlk dəfə qeydiyyatdan keçirsə baza yazırıq
+                    await saveUserDataToFirebase();
                 }
             } catch (e) {
                 console.error("Firebase yüklənmə xətası:", e);
@@ -967,6 +989,7 @@
 
             try {
                 await addDoc(collection(db, "p2p_listings"), {
+                    sellerId: currentUserId,
                     seller: userState.name,
                     minerId: item.id,
                     name: item.name,
@@ -1013,7 +1036,7 @@
                                 <div class="miner-name">${listing.name}</div>
                                 <div class="miner-specs"><span>📈 Gəlir: <b>+${dailyReturn} RGN/gün</b></span></div>
                             </div>
-                            <button class="btn-buy" onclick="buyP2PMiningItem('${docId}', ${listing.price}, '${listing.minerId}', '${listing.name}', '${listing.tier}', ${listing.earningPerSec}, '${listing.image}', '${listing.seller}')">Al</button>
+                            <button class="btn-buy" onclick="buyP2PMiningItem('${docId}', ${listing.price}, '${listing.minerId}', '${listing.name}', '${listing.tier}', ${listing.earningPerSec}, '${listing.image}', '${listing.sellerId}')">Al</button>
                         </div>
                     `;
                 });
@@ -1022,8 +1045,8 @@
             }
         }
 
-        window.buyP2PMiningItem = async function(docId, price, minerId, name, tier, earningPerSec, image, seller) {
-            if (seller === userState.name) {
+        window.buyP2PMiningItem = async function(docId, price, minerId, name, tier, earningPerSec, image, sellerId) {
+            if (sellerId === currentUserId) {
                 alert("Öz elanınızı ala bilməzsiniz!");
                 return;
             }
@@ -1104,7 +1127,7 @@
             renderAvatarSelector();
             updateTopUI();
 
-            document.getElementById('referralLinkInput').value = window.location.origin + window.location.pathname + "?ref=" + userState.name;
+            document.getElementById('referralLinkInput').value = window.location.origin + window.location.pathname + "?ref=" + currentUserId;
 
             setInterval(() => {
                 let totalEarningPerSec = 0;
