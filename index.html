@@ -323,7 +323,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .tier-badge {
@@ -339,7 +339,7 @@
         .miner-preview {
             background: var(--bg-darker);
             border-radius: 10px;
-            height: 100px;
+            height: 120px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -347,16 +347,34 @@
             margin-bottom: 16px;
             border: 1px solid rgba(255, 255, 255, 0.05);
             position: relative;
+            overflow: hidden;
+        }
+
+        .miner-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.85;
+            transition: 0.3s;
+        }
+
+        .miner-card:hover .miner-preview img {
+            opacity: 1;
+            transform: scale(1.05);
         }
 
         .price-tag-top {
             position: absolute;
-            bottom: 8px;
-            right: 12px;
+            bottom: 6px;
+            right: 8px;
+            background: rgba(4, 6, 11, 0.8);
+            padding: 2px 8px;
+            border-radius: 4px;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 14px;
+            font-size: 13px;
             font-weight: 700;
             color: var(--neon-gold);
+            backdrop-filter: blur(4px);
         }
 
         .miner-name {
@@ -790,10 +808,46 @@
 
     <script>
         const minersDatabase = [
-            { id: 'nano', name: 'USB Nano Rig', tier: 'L3', size: 'Kiçik', power: 15, price: 2.50, date: 2024 },
-            { id: 'blade', name: 'Quantum Blade X', tier: 'L2', size: 'Orta', power: 45, price: 7.00, date: 2025 },
-            { id: 'alpha', name: 'Alpha Core 7', tier: 'L2', size: 'Orta', power: 90, price: 15.00, date: 2023 },
-            { id: 'tor50', name: 'LimerMiner Tor50', tier: 'L1', size: 'Böyük', power: 200, price: 35.00, date: 2026 }
+            { 
+                id: 'nano', 
+                name: 'USB Nano Rig', 
+                tier: 'L3', 
+                size: 'Kiçik', 
+                power: 15, 
+                price: 2.50, 
+                date: 2024,
+                image: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=400&q=80'
+            },
+            { 
+                id: 'blade', 
+                name: 'Quantum Blade X', 
+                tier: 'L2', 
+                size: 'Orta', 
+                power: 45, 
+                price: 7.00, 
+                date: 2025,
+                image: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=400&q=80'
+            },
+            { 
+                id: 'alpha', 
+                name: 'Alpha Core 7', 
+                tier: 'L2', 
+                size: 'Orta', 
+                power: 90, 
+                price: 15.00, 
+                date: 2023,
+                image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=400&q=80'
+            },
+            { 
+                id: 'tor50', 
+                name: 'LimerMiner Tor50', 
+                tier: 'L1', 
+                size: 'Böyük', 
+                power: 200, 
+                price: 35.00, 
+                date: 2026,
+                image: 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=400&q=80'
+            }
         ];
 
         // Canlı bazar qiymətləri obyekti (Binance Live API vasitəsilə avtomatik yenilənir)
@@ -913,16 +967,15 @@
                         <div>
                             <div class="card-top-tags">
                                 <span class="tier-badge">${miner.tier}</span>
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>
+                                <span style="font-size: 11px; color: var(--text-muted);">⚡ ${miner.power} GH/s</span>
                             </div>
                             <div class="miner-preview">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00d2ff" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                                <img src="${miner.image}" alt="${miner.name}">
                                 <div class="price-tag-top">${miner.price.toFixed(2)} RGN</div>
                             </div>
                             <div class="miner-name">${miner.name}</div>
                             <div class="miner-specs">
                                 <span>📦 Ölçü: <b>${miner.size}</b></span>
-                                <span>⚡ Güc: <b>${miner.power} GH/s</b></span>
                                 <span>📅 Buraxılış: <b>${miner.date}</b></span>
                             </div>
                         </div>
@@ -992,7 +1045,8 @@
                                 <span style="font-size:12px; color:var(--neon-green)">Say: x${item.qty}</span>
                             </div>
                             <div class="miner-preview">
-                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                                <img src="${item.image}" alt="${item.name}">
+                                <div class="price-tag-top">x${item.qty}</div>
                             </div>
                             <div class="miner-name">${item.name}</div>
                             <div class="miner-specs">
