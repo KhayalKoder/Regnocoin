@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusCloud // Regnorcoin Mining Ecosystem (3-Month ROI Balance)</title>
+    <title>NexusCloud // Regnorcoin Mining Ecosystem (0 Balance & Real Passive Income)</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -637,10 +637,11 @@
             <div class="brand-logo">RGN</div>
             <div class="balance-badge">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="9"></circle><path d="M12 6v12M15 9.5H9.5a1.5 1.5 0 0 0 0 3h5a1.5 1.5 0 0 1 0 3H9"></path></svg>
-                <span id="topRegnorBalance">5000.00</span> RGN
+                <span id="topRegnorBalance">0.00</span> RGN
             </div>
         </div>
         <div class="hud-right">
+            <button class="btn-action" style="padding: 5px 10px; font-size: 11px; background: rgba(16, 185, 129, 0.15); border-color: var(--neon-green); color: var(--neon-green);" onclick="claimFreeFaucet()">🎁 Faucet Bonus</button>
             <div class="user-profile-btn" onclick="switchView('profile')">
                 <img id="navAvatar" src="https://api.dicebear.com/7.x/bottts/svg?seed=SingleKing67" class="user-avatar-sm" alt="Avatar">
                 <span id="navUsername">SingleKing67</span>
@@ -670,7 +671,7 @@
             <div class="menu-item" onclick="switchView('inventory'); toggleSidebar();">
                 <div class="menu-item-left">
                     <svg class="menu-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                    İnventar & Mayning
+                    İnventar & Passiv Gəlir
                 </div>
             </div>
             <div class="menu-item" onclick="switchView('boxes'); toggleSidebar();">
@@ -725,21 +726,37 @@
         <!-- 2. İNVENTAR & MAYNİNG VIEW -->
         <div id="inventoryView" class="app-view">
             <div class="section-header-bar">
-                <div class="section-title">ŞƏXSİ İNVENTAR & 3 AYLIQ ROI QAZANC</div>
+                <div class="section-title">ŞƏXSİ İNVENTAR & HASH GÜCÜ PASSİV GƏLİRİ</div>
                 <div style="font-family: 'JetBrains Mono'; font-size: 13px; color: var(--neon-blue);">
-                    Ümumi Güc: <b id="totalHashrate">0 GH/s</b>
+                    Ümumi Hash Gücü: <b id="totalHashrate">0 GH/s</b>
                 </div>
             </div>
 
-            <!-- Mining Earnings Panel -->
-            <div class="card-panel" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; background: linear-gradient(135deg, rgba(0,210,255,0.05), rgba(16,185,129,0.05)); border: 1px solid var(--neon-green);">
-                <div>
-                    <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-green); margin-bottom: 4px;">// AKTİV MƏDƏN GƏLİRİ (3 Ay ROI)</h3>
-                    <p style="font-size: 12px; color: var(--text-muted);">Maynerləriniz tərəfindən qazılan və hələ toplanmamış RGN miqdarı:</p>
+            <!-- Real Passive Income & ROI Analytics Panel -->
+            <div class="card-panel" style="background: linear-gradient(135deg, rgba(0,210,255,0.06), rgba(16,185,129,0.06)); border: 1px solid var(--neon-blue);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 16px;">
+                    <div>
+                        <h3 style="font-family: 'JetBrains Mono'; font-size: 14px; color: var(--neon-blue); margin-bottom: 4px;">// HASH GÜCÜNƏ GÖRƏ REAL PASSİV GƏLİR</h3>
+                        <p style="font-size: 12px; color: var(--text-muted);">Aktiv maynerlərinizin gücünə əsaslanan real-vaxt qazanc göstəriciləri (3 aylıq ROI sistemi):</p>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 16px;">
+                        <div style="font-family: 'JetBrains Mono'; font-size: 20px; font-weight: 700; color: var(--neon-gold);" id="unclaimedRgnDisplay">0.0000 RGN</div>
+                        <button class="btn-action" style="background: rgba(16, 185, 129, 0.15); border-color: var(--neon-green); color: var(--neon-green);" onclick="claimMiningRewards()">Balansa Köçir 📥</button>
+                    </div>
                 </div>
-                <div style="display: flex; align-items: center; gap: 16px;">
-                    <div style="font-family: 'JetBrains Mono'; font-size: 20px; font-weight: 700; color: var(--neon-gold);" id="unclaimedRgnDisplay">0.0000 RGN</div>
-                    <button class="btn-action" style="background: rgba(16, 185, 129, 0.15); border-color: var(--neon-green); color: var(--neon-green);" onclick="claimMiningRewards()">Balansa Köçir 📥</button>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-family: 'JetBrains Mono'; font-size: 12px;">
+                    <div style="background: var(--bg-darker); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                        <span style="color: var(--text-muted);">Gündəlik Qazanc:</span><br>
+                        <b id="dailyPassiveEarn" style="color: var(--neon-green); font-size: 14px;">0.00 RGN / gün</b>
+                    </div>
+                    <div style="background: var(--bg-darker); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                        <span style="color: var(--text-muted);">Aylıq Qazanc (30 gün):</span><br>
+                        <b id="monthlyPassiveEarn" style="color: var(--neon-blue); font-size: 14px;">0.00 RGN / ay</b>
+                    </div>
+                    <div style="background: var(--bg-darker); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                        <span style="color: var(--text-muted);">İnvestisiya Qaytarması (ROI):</span><br>
+                        <b style="color: var(--neon-gold); font-size: 14px;">90 Gün (3 Ay)</b>
+                    </div>
                 </div>
             </div>
 
@@ -769,7 +786,10 @@
         <div id="walletView" class="app-view">
             <div class="section-header-bar">
                 <div class="section-title">CÜZDAN & CANLI BAZAR QİYMƏTLƏRİ</div>
-                <button class="btn-action" style="padding: 6px 12px; font-size: 11px;" onclick="fetchLivePrices()">Qiymətləri Yenilə 🔄</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn-action" style="padding: 6px 12px; font-size: 11px; background: rgba(16, 185, 129, 0.15); border-color: var(--neon-green); color: var(--neon-green);" onclick="claimFreeFaucet()">Pulsuz Faucet (+5 RGN)</button>
+                    <button class="btn-action" style="padding: 6px 12px; font-size: 11px;" onclick="fetchLivePrices()">Qiymətləri Yenilə 🔄</button>
+                </div>
             </div>
             <div class="wallet-grid" id="walletCardsContainer"></div>
         </div>
@@ -828,8 +848,8 @@
                     <img id="profileAvatarLg" src="" class="profile-avatar-lg" alt="Avatar">
                     <div>
                         <h2 id="profileNameDisplay" style="margin-bottom: 4px;">SingleKing67</h2>
-                        <p style="font-family: 'JetBrains Mono'; font-size: 12px; color: var(--neon-gold);">Rank: <span id="userRankBadge">Elit Mayner</span></p>
-                        <p style="font-family: 'JetBrains Mono'; font-size: 12px; color: var(--neon-blue); margin-top: 4px;">Mayning Səviyyəsi: <span id="userLevelDisplay">Level 5</span></p>
+                        <p style="font-family: 'JetBrains Mono'; font-size: 12px; color: var(--neon-gold);">Rank: <span id="userRankBadge">Yeni Başlayan Mayner</span></p>
+                        <p style="font-family: 'JetBrains Mono'; font-size: 12px; color: var(--neon-blue); margin-top: 4px;">Mayning Səviyyəsi: <span id="userLevelDisplay">Level 1</span></p>
                     </div>
                 </div>
             </div>
@@ -899,11 +919,11 @@
             name: "SingleKing67",
             avatar: "https://api.dicebear.com/7.x/bottts/svg?seed=SingleKing67",
             balances: {
-                RGN: 5000.00,
-                USDT: 500.00,
-                BTC: 0.05,
-                ETH: 1.2,
-                SOL: 10.0
+                RGN: 0.00,
+                USDT: 0.00,
+                BTC: 0.0000,
+                ETH: 0.0000,
+                SOL: 0.0000
             },
             inventory: [],
             unclaimedRgn: 0.00
@@ -941,17 +961,22 @@
             renderAvatarSelector();
             updateTopUI();
             
-            // Mining Loop (3-Month ROI: 90 days = 7,776,000 seconds. Price/Power ratio ensures ~90 days recovery)
+            // Mining Loop (3-Month ROI: 90 days recovery based on total hash power)
             setInterval(() => {
                 let totalPower = 0;
                 userState.inventory.forEach(item => {
                     totalPower += item.power * item.qty;
                 });
                 if (totalPower > 0) {
-                    // Earning rate calibrated for 3-month (90 days) payback period based on price-to-power scaling
                     let earnedPerSec = totalPower * (1 / 360 / 86400); 
                     userState.unclaimedRgn += earnedPerSec;
                     document.getElementById('unclaimedRgnDisplay').innerText = userState.unclaimedRgn.toFixed(4) + " RGN";
+                    
+                    // Update passive income preview statistics
+                    let dailyEarn = totalPower * (1 / 360);
+                    let monthlyEarn = dailyEarn * 30;
+                    document.getElementById('dailyPassiveEarn').innerText = dailyEarn.toFixed(2) + " RGN / gün";
+                    document.getElementById('monthlyPassiveEarn').innerText = monthlyEarn.toFixed(2) + " RGN / ay";
                 }
             }, 1000);
         }
@@ -973,6 +998,13 @@
             document.getElementById('topRegnorBalance').innerText = userState.balances.RGN.toFixed(2);
             document.getElementById('navUsername').innerText = userState.name;
             document.getElementById('navAvatar').src = userState.avatar;
+        }
+
+        function claimFreeFaucet() {
+            userState.balances.RGN += 5.00;
+            updateTopUI();
+            renderWallet();
+            alert("Təbriklər! Faucet bonusundan +5.00 RGN qazandınız. Artıq ilk maynerinizi ala bilərsiniz!");
         }
 
         function renderMarket() {
@@ -1043,7 +1075,7 @@
                 renderWallet();
                 alert(`Uğurlu alış! ${qty} ədəd ${miner.name} inventarınıza əlavə olundu.`);
             } else {
-                alert("Balansınızda (Regnorcoin) kifayət qədər vəsait yoxdur!");
+                alert("Balansınızda kifayət qədər vəsait yoxdur! Yuxarıdakı 'Faucet Bonus' düyməsindən pulsuz RGN ala bilərsiniz.");
             }
         }
 
@@ -1102,6 +1134,8 @@
                 grid.innerHTML = `<p style="color: var(--text-muted); font-size: 13px;">İnventarınızda hələ mayning avadanlığı yoxdur. Bazardan ala bilərsiniz.</p>`;
                 document.getElementById('totalHashrate').innerText = "0 GH/s";
                 document.getElementById('unclaimedRgnDisplay').innerText = "0.0000 RGN";
+                document.getElementById('dailyPassiveEarn').innerText = "0.00 RGN / gün";
+                document.getElementById('monthlyPassiveEarn').innerText = "0.00 RGN / ay";
                 return;
             }
 
@@ -1221,7 +1255,7 @@
         }
 
         function depositCrypto(key) {
-            let addAmount = key === 'RGN' ? 500.00 : (key === 'BTC' ? 0.01 : 50.00);
+            let addAmount = key === 'RGN' ? 100.00 : (key === 'BTC' ? 0.01 : 50.00);
             userState.balances[key] += addAmount;
             updateTopUI();
             renderWallet();
